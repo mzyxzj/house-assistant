@@ -1,0 +1,22 @@
+{
+  "name": "house-assistant",
+  "version": "1.0.0",
+  "description": "公积金买二手房：房龄定首付、资金走监管、产权查干净的记录与核验工具",
+  "main": "index.js",
+  "scripts": {
+    "sync": "cap sync android",
+    "android": "cap open android",
+    "serve": "npx http-server www -p 8080"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^8.3.7",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/cli": "^8.3.7",
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/status-bar": "^8.0.4"
+  }
+}

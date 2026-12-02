@@ -1,0 +1,17 @@
+{
+  "appId": "com.houseassist.app",
+  "appName": "二手房决策助手",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F6F3EC",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1F3D35",
+      "overlaysWebView": false
+    }
+  }
+}

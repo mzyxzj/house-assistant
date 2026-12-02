@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1F3D35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<title>二手房决策助手 · 公积金购房核验</title>
+<style>
+:root{
+  --ink:#1B2A25;--deep:#1F3D35;--deep2:#2C5548;
+  --brick:#B4472E;--amber:#A9761B;--green:#2E7D5B;--orange:#C25E2A;
+  --bg:#F6F3EC;--card:#FFFFFF;--line:#E3DDD0;--mute:#6E6A60;--soft:#F3EFE5;
+  --radius:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;overscroll-behavior-y:contain;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);}
+h1,h2,h3,h4{margin:0;font-weight:700;}
+
+/* ===== 顶部 ===== */
+.top{
+  background:var(--deep);color:#EFE9DC;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+.top-inner{max-width:1080px;margin:0 auto;}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px;}
+.logo{
+  width:36px;height:36px;flex:none;border-radius:9px;
+  background:var(--brick);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;letter-spacing:-1px;
+}
+.brand h1{font-size:16.5px;letter-spacing:.5px;line-height:1.3;}
+.brand p{font-size:11.5px;color:#9FB0A8;margin:1px 0 0;letter-spacing:.6px;}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+nav button{
+  padding:9px 16px 11px;font-size:13.5px;color:#A5B5AD;
+  border-bottom:2.5px solid transparent;white-space:nowrap;
+  transition:color .15s;
+}
+nav button:hover{color:#DCE5E0;}
+nav button.on{color:#fff;border-bottom-color:var(--brick);font-weight:600;}
+
+main{max-width:1080px;margin:0 auto;padding:22px 20px 80px;}
+
+/* ===== 通用 ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;
+  background:var(--deep);color:#fff;transition:opacity .15s;
+}
+.btn:hover{opacity:.88;}
+.btn.ghost{background:transparent;color:var(--deep);border:1px solid var(--line);}
+.btn.ghost:hover{background:var(--soft);}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:6px;}
+.btn.danger{background:transparent;color:var(--brick);border:1px solid #E4C4BA;}
+
+.empty{
+  text-align:center;padding:70px 24px;background:var(--card);
+  border:1px dashed var(--line);border-radius:var(--radius);
+}
+.empty h3{font-size:16px;margin-bottom:8px;}
+.empty p{color:var(--mute);font-size:13.5px;margin:0 0 20px;}
+
+/* ===== 房源卡 ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.hcard{
+  background:var(--card);border-radius:var(--radius);
+  border:1px solid var(--line);padding:16px 17px 14px;
+  cursor:pointer;position:relative;overflow:hidden;
+  transition:box-shadow .18s,transform .18s;
+}
+.hcard:hover{box-shadow:0 6px 20px rgba(31,61,53,.09);transform:translateY(-2px);}
+.hcard::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mute);
+}
+.hcard[data-st="待看"]::before{background:#9AA6A0;}
+.hcard[data-st="已看"]::before{background:#5B7C8D;}
+.hcard[data-st="在谈"]::before{background:var(--amber);}
+.hcard[data-st="已定"]::before{background:var(--green);}
+.hcard[data-st="放弃"]::before{background:#C4BEB2;}
+.hc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;}
+.hc-name{font-size:15px;font-weight:700;letter-spacing:.2px;line-height:1.4;}
+.badge{
+  flex:none;font-size:11px;padding:2px 8px;border-radius:20px;
+  background:var(--soft);color:var(--mute);font-weight:600;letter-spacing:.4px;
+}
+.badge.ok{background:#E6F1EB;color:var(--green);}
+.badge.warn{background:#FAF0DC;color:var(--amber);}
+.badge.bad{background:#FBEAE5;color:var(--brick);}
+.hc-price{font-size:22px;font-weight:700;color:var(--brick);font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+.hc-price span{font-size:13px;font-weight:500;color:var(--mute);margin-left:1px;}
+.hc-sub{font-size:12.5px;color:var(--mute);margin:2px 0 12px;font-variant-numeric:tabular-nums;}
+.hc-metrics{display:flex;gap:6px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--line);}
+.metric{
+  flex:1;min-width:70px;background:var(--soft);border-radius:6px;
+  padding:7px 9px;text-align:center;
+}
+.metric i{display:block;font-style:normal;font-size:10.5px;color:var(--mute);letter-spacing:.4px;}
+.metric b{display:block;font-size:14px;font-variant-numeric:tabular-nums;color:var(--deep);margin-top:1px;}
+.metric b.warn{color:var(--brick);}
+
+/* ===== 详情 ===== */
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.dhead .l{flex:1;min-width:200px;}
+.dhead h2{font-size:21px;letter-spacing:.2px;line-height:1.35;}
+.dhead .meta{font-size:12.5px;color:var(--mute);margin-top:4px;}
+
+.panel{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;
+}
+.panel > h3{
+  font-size:14px;letter-spacing:1px;color:var(--deep);
+  padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.panel > h3::before{
+  content:"";width:3px;height:13px;background:var(--brick);border-radius:1px;
+}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px 15px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:11.5px;color:var(--mute);letter-spacing:.5px;}
+.field input,.field select,.field textarea{
+  padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+  background:#FDFCFA;transition:border-color .15s,box-shadow .15s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--deep2);box-shadow:0 0 0 3px rgba(44,85,72,.08);
+}
+.field textarea{resize:vertical;min-height:64px;line-height:1.6;}
+.field.full{grid-column:1/-1;}
+
+/* 结果面板 */
+.result{
+  background:linear-gradient(160deg,#20362F 0%,#1A2E27 100%);
+  border-radius:var(--radius);padding:20px 22px;color:#EFE9DC;margin-bottom:16px;
+}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:1px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;}
+.res-item{background:#1E332C;padding:13px 14px;}
+.res-item i{display:block;font-style:normal;font-size:10.5px;color:#93A79E;letter-spacing:.6px;margin-bottom:3px;}
+.res-item b{display:block;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.25;}
+.res-item b small{font-size:12px;font-weight:500;margin-left:1px;color:#C9D6D0;}
+.res-item b.danger{color:#F09B87;}
+.res-item b.good{color:#8FD3AE;}
+.res-note{font-size:12px;color:#A9BBB3;margin-top:12px;line-height:1.7;}
+
+.alert{
+  border-radius:8px;padding:11px 14px;font-size:12.8px;
+  margin-bottom:14px;line-height:1.7;border-left:3px solid;
+}
+.alert.red{background:#FBEAE5;border-color:var(--brick);color:#8A3526;}
+.alert.amber{background:#FAF0DC;border-color:var(--amber);color:#7A5410;}
+.alert.green{background:#E6F1EB;border-color:var(--green);color:#245C43;}
+
+/* 清单 */
+.chk-group{margin-bottom:18px;}
+.chk-group h4{
+  font-size:12.5px;color:var(--mute);letter-spacing:1px;
+  margin-bottom:8px;padding-bottom:5px;border-bottom:1px dashed var(--line);
+}
+.chk{
+  display:flex;align-items:flex-start;gap:11px;
+  padding:9px 2px;border-bottom:1px solid #F2EEE5;
+}
+.chk:last-child{border-bottom:none;}
+.chk .tick{
+  flex:none;width:19px;height:19px;margin-top:2px;border-radius:5px;
+  border:1.6px solid #C9C2B3;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;font-size:12px;color:transparent;background:#fff;
+}
+.chk.done .tick{background:var(--green);border-color:var(--green);color:#fff;}
+.chk.issue .tick{background:var(--brick);border-color:var(--brick);color:#fff;}
+.chk .body{flex:1;min-width:0;}
+.chk .body b{font-size:13.2px;font-weight:600;display:block;line-height:1.5;}
+.chk.done .body b{color:var(--mute);text-decoration:line-through;text-decoration-color:#C9C2B3;}
+.chk .body p{font-size:11.8px;color:var(--mute);margin:1px 0 0;line-height:1.6;}
+.chk .flag{
+  flex:none;font-size:10.5px;padding:2px 7px;border-radius:4px;
+  background:var(--soft);color:var(--mute);cursor:pointer;margin-top:2px;
+}
+.chk.issue .flag{background:#FBEAE5;color:var(--brick);}
+
+/* 对比 */
+.cmp-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);}
+table.cmp{border-collapse:collapse;width:max-content;min-width:100%;font-size:12.5px;}
+table.cmp th,table.cmp td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+table.cmp thead th{background:var(--deep);color:#EFE9DC;font-weight:600;font-size:12px;
+  min-width:104px;max-width:140px;white-space:normal;word-break:break-all;line-height:1.4;}
+table.cmp tbody th{background:#FAF8F3;font-weight:500;color:var(--mute);font-size:11.5px;
+  white-space:nowrap;width:82px;min-width:82px;position:sticky;left:0;z-index:1;}
+table.cmp td{font-variant-numeric:tabular-nums;}
+table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
+.pick{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;}
+.pick input{width:16px;height:16px;accent-color:var(--deep);}
+
+/* 谈判 */
+.nego-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F2EEE5;font-size:13px;}
+.nego-row:last-child{border-bottom:none;}
+.nego-row .d{color:var(--mute);font-size:12px;width:76px;flex:none;font-variant-numeric:tabular-nums;}
+.nego-row .p{font-weight:700;color:var(--brick);font-variant-numeric:tabular-nums;width:82px;flex:none;}
+.nego-row .n{flex:1;color:#3C4A44;font-size:12.5px;}
+
+/* 底部条 */
+.footbar{
+  position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex;gap:10px;justify-content:flex-end;z-index:40;
+}
+.footbar .inner{max-width:1080px;margin:0 auto;width:100%;display:flex;gap:10px;justify-content:flex-end;}
+
+.hint{font-size:11.8px;color:var(--mute);line-height:1.7;margin-top:8px;}
+.kbd{
+  display:inline-block;background:var(--soft);border:1px solid var(--line);
+  border-radius:4px;padding:0 5px;font-size:11.5px;color:var(--deep);
+}
+.sec-title{font-size:12px;letter-spacing:2px;color:var(--brick);font-weight:700;margin:26px 0 12px;}
+
+@media(max-width:640px){
+  main{padding:16px 13px 80px;}
+  .panel{padding:16px 15px;}
+  .res-grid{grid-template-columns:repeat(2,1fr);}
+  .form{grid-template-columns:1fr 1fr;}
+  .field.full{grid-column:1/-1;}
+  .dhead h2{font-size:18px;}
+  .footbar{padding:9px 13px calc(9px + env(safe-area-inset-bottom,0px));}
+  .field input,.field select,.field textarea{font-size:16px;}
+  .grid{grid-template-columns:1fr;}
+}
+@media print{
+  .top,.footbar,nav{display:none !important;}
+  body{background:#fff;}
+  .panel{break-inside:avoid;box-shadow:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="logo">房</div>
+      <div>
+        <h1>二手房决策助手</h1>
+        <p>房龄定首付 · 资金走监管 · 产权查干净</p>
+      </div>
+    </div>
+    <nav id="tabs">
+      <button data-view="list" class="on">房源库</button>
+      <button data-view="compare">横向对比</button>
+      <button data-view="guide">流程清单</button>
+      <button data-view="settings">参数设置</button>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="footbar" id="footbar" style="display:none"><div class="inner" id="footinner"></div></div>
+
+<script>
+/* ========== 基础 ========== */
+const LS='wh_house_assist_v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nv=(v,d=0)=>{const n=parseFloat(v);return isNaN(n)?d:n;};
+const wan=n=>(n/10000).toFixed(1);
+const money=n=>n>=10000?wan(n)+' 万':Math.round(n).toLocaleString('zh-CN')+' 元';
+
+const STATUS=['待看','已看','在谈','已定','放弃'];
+
+/* ========== 状态 ========== */
+function defState(){
+  return {
+    settings:{age:32,retire:60,rate:2.6,couple:false,capSingle:70,capCouple:90,
+              deedRate:1.5,agentRate:2,fundRate:2},
+    houses:[],
+    guide:{}
+  };
+}
+let S=load();
+function load(){
+  try{
+    const raw=localStorage.getItem(LS);
+    if(raw){const d=JSON.parse(raw);if(d&&d.houses)return Object.assign(defState(),d);}
+  }catch(e){}
+  return defState();
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('保存失败，可能是浏览器限制了本地存储');}}
+function uid(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function getHouse(id){return S.houses.find(h=>h.id===id);}
+
+/* ========== 核心计算 ========== */
+function downRatio(age){
+  if(age<=10) return {r:0.20,label:'10 年（含）以内',tier:1};
+  if(age<=20) return {r:0.40,label:'10–20 年（含）',tier:2};
+  if(age<=30) return {r:0.50,label:'20–30 年（含）',tier:3};
+  return {r:null,label:'超过 30 年',tier:4};
+}
+function calc(h){
+  const st=S.settings;
+  const now=new Date().getFullYear();
+  const year=nv(h.buildYear, now-5);
+  const age=Math.max(0, now-year);
+  const price=nv(h.total,0);
+  const area=nv(h.area,0);
+  const d=downRatio(age);
+
+  // 贷款年限：房屋年限 + 贷款年限 ≤ 30；到期不超退休后5年
+  const byHouse=Math.max(0, 30-age);
+  const byAge=Math.max(0, nv(st.retire,60)+5-nv(st.age,32));
+  let years=Math.min(byHouse,byAge);
+
+  const cap=st.couple? nv(st.capCouple,90): nv(st.capSingle,70);
+  const loanByRatio=d.r===null?0: price*(1-d.r);
+  const loanCapYuan=cap*10000;
+  const loan=Math.max(0, Math.min(loanByRatio, loanCapYuan));
+  const downPay=price-loan;
+  const loanShort=loanByRatio>loanCapYuan;
+
+  // 月供（等额本息）
+  const i=nv(st.rate,2.6)/100/12;
+  const n=years*12;
+  let monthly=0;
+  if(n>0&&loan>0) monthly= loan*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);
+
+  // 税费
+  const houses=Math.max(1, nv(h.houseCount,1));
+  const deedRatePct = houses<=1 ? (area<=90?1:1.5) : (houses===2?(area<=90?1:2):3);
+  const deed=price*deedRatePct/100;
+  const agent=price*nv(st.agentRate,2)/100;
+  const fund=price*nv(st.fundRate,2)/100;
+  const totalCost=price+deed+agent+fund;
+
+  // 单价
+  const unit=area>0?price/area:0;
+
+  // 档位临界预警
+  let alertMsg=null, alertType='';
+  if(age>30){
+    alertType='red';
+    alertMsg=`房龄已 ${age} 年，超过 30 年，芜湖公积金二手房<b>原则上不予贷款</b>。这套只能全款，或改走商贷。`;
+  }else if(age===10){
+    alertType='red';
+    alertMsg=`房龄正好卡在 <b>10 年</b> 这条线上。明年此时房龄变 11 年，首付比例从 <b>20% 直接跳到 40%</b>，同样总价首付要多掏约 ${money(price*0.2)}。要买就今年买。`;
+  }else if(age===9){
+    alertType='amber';
+    alertMsg=`房龄 9 年，<b>还有 1 年</b>就要跨过 10 年这条线。一旦跨过，首付从 20% 跳至 40%，多掏约 ${money(price*0.2)}。这是这套房最紧迫的时间成本。`;
+  }else if(age===20){
+    alertType='red';
+    alertMsg=`房龄正好 <b>20 年</b>。明年首付从 40% 跳至 50%，多掏约 ${money(price*0.1)}；且贷款年限只剩 ${byHouse} 年。`;
+  }else if(age===19){
+    alertType='amber';
+    alertMsg=`房龄 19 年，<b>还有 1 年</b>跨过 20 年线，首付将从 40% 跳到 50%。`;
+  }else if(years<=0){
+    alertType='red';
+    alertMsg=`按当前年龄测算，可贷年限已为 <b>0 年</b>，无法办理公积金贷款。请核对年龄或改用商贷。`;
+  }else if(years<=10){
+    alertType='amber';
+    alertMsg=`房龄 ${age} 年，可贷年限仅 <b>${years} 年</b>，月供被压高。若能选更年轻的房子，月供压力会明显下降。`;
+  }else if(d.tier>=2){
+    alertType='amber';
+    alertMsg=`房龄 ${age} 年，已进入 <b>${d.label}</b> 档，首付不低于 ${d.r*100}%。同样是 100 万总价，比 10 年内房源多掏 ${money(1000000*(d.r-0.2))}。`;
+  }
+
+  return {age,year,price,area,unit,d,years,byHouse,byAge,cap,loan,downPay,
+          loanShort,monthly,deed,agent,fund,totalCost,deedRatePct,
+          downPayPct: price>0?downPay/price:0, alertMsg,alertType};
+}
+
+/* ========== 清单定义 ========== */
+const CHECKS=[
+  {g:'一、产权核验（最重要，一项不过就放弃）',items:[
+    ['deed','看不动产权证原件','核对权利人姓名、坐落、面积，与身份证、合同完全一致。复印件不作数。'],
+    ['reg','去不动产登记中心查档','查抵押、查封、异议登记。有抵押要看能否带押过户，有查封一票否决。'],
+    ['coowner','确认共有人并全部签字','夫妻共有、继承共有都很常见。少一个人签字，合同可能无效。'],
+    ['proxy','委托书是否公证','若卖方本人不到场，须有公证委托书，且委托事项含"出售"与"收款"。'],
+    ['idmatch','卖方身份与产权人一致','警惕"代持""亲戚代卖"，付款前必须对上人。']
+  ]},
+  {g:'二、房屋本体（决定你住得舒不舒服、卖不卖得掉）',items:[
+    ['leak','查渗水与返潮','墙角、踢脚线、卫生间外墙、顶棚、飘窗。低层重点看，雨后第二天最准。'],
+    ['garage','下地下车库看渗水','南湖天悦府这类小区是通病，2022 年被住建局点过名。亲自下库拍视频。'],
+    ['illegal','查违建加建','天井、院子、阳光房、封阳台改结构。有违建可能无法过户、贷款批不下来。'],
+    ['water','水电燃气与管线','打开配电箱看回路、看水压、问燃气开通。2010 年前的房子重点看铝线。'],
+    ['noise','不同时段看两次','早高峰听电梯与楼道噪音，晚上看停车、看亮灯率（判断入住率）。'],
+    ['pm','小区物业实地感受','物业费多少、谁在管、有无业委会、垃圾清运、门禁是否形同虚设。走一圈再决定。']
+  ]},
+  {g:'三、费用与户口（最容易在交房时翻脸）',items:[
+    ['fee','物业费、水电燃气是否结清','要物业开结清证明，白纸黑字。否则欠费可能算到你头上。'],
+    ['fund','维修基金是否缴齐','没缴的要补，几千到上万，签约前问清谁承担。'],
+    ['hukou','户口迁出时限','写进合同，留 1–2 万尾款作押金，迁出再付。'],
+    ['school','学位是否被占用','去学校或教育局查。即便不是名校，占用也会影响你孩子入学和转手。']
+  ]},
+  {g:'四、交易与资金（钱怎么走，比价格更重要）',items:[
+    ['monitor','走资金监管专用账户','签《存量房买卖合同》后与惠居公司签《托管协议》，钱进监管账户，过户及放款后划给卖方。绝不直付中介或个人。'],
+    ['before','过户前提交公积金申请','顺序错了就白跑：先申请、批贷，再过户。过完户再申请来不及。'],
+    ['netprice','网签价 = 计税价','公积金以网签备案合同价为认定标准，两个数不一致，贷款申请直接无效。'],
+    ['preApprove','先做贷款预审','问清评估价。低层、老小区评估常低于成交价，差额要全现金补。'],
+    ['agent','中介是否住建备案','签《房地产经纪服务合同》前看清服务内容、收费、违约条款，索要《房屋状况说明书》。'],
+    ['receipt','所有款项索要正规收据','问清佣金之外还有没有"贷款服务费""评估费"等名目。']
+  ]}
+];
+
+const GUIDE=[
+  {t:'第 0 步 · 贷前自查（不花钱，先排除硬伤）',d:'在你看房之前完成，避免看中却贷不了',items:[
+    ['g1','连续足额缴存公积金满 6 个月','账户状态正常，补缴、断缴都可能影响资格。'],
+    ['g2','家庭住房套数 ≤ 2 套','芜湖第三套及以上住房不能使用公积金贷款。'],
+    ['g3','不是直系亲属之间买卖','父母子女、夫妻之间过户，不能办公积金贷款。'],
+    ['g4','确认额度上限','首次贷款单人最高 70 万、夫妻双方最高 90 万。总价高的房子要提前算差额。'],
+    ['g5','算清退休年限约束','贷款到期日不超过退休后 5 年，与"房龄+贷款≤30 年"取较短者。']
+  ]},
+  {t:'第 1 步 · 用房本年份定首付与年限',d:'这是公积金买二手房和商贷最大的差别',items:[
+    ['g6','拿到确切建成年份','不是挂牌写的，是房本/不动产证上的竣工或建成年份，两者可能差 1–2 年。'],
+    ['g7','套档算首付','≤10 年 20%；11–20 年 40%；21–30 年 50%；超 30 年一般不予贷款。'],
+    ['g8','算可贷年限','min(30 − 房龄, 退休后 5 年 − 当前年龄)。房龄 15 年只能贷 15 年，月供立刻抬升。'],
+    ['g9','把"首付 + 税费 + 中介"算成落地总成本','很多人只算首付，最后被契税和中介费打乱现金流。']
+  ]},
+  {t:'第 2 步 · 选房与实地看房',d:'看房不是看装修，是看它能不能顺利过户、好不好转手',items:[
+    ['g10','避开无物业、物业差、停车难的小区','直接影响居住体验和未来转手速度。'],
+    ['g11','非核心区房龄超 15 年慎选','贷款年限被压缩，接盘人群也窄。'],
+    ['g12','同小区横向比价至少 3 套','看单价、看楼层差、看在售套数。在售越多，议价空间越大。'],
+    ['g13','查小区是否有官方通报或投诉记录','住建局督查通报、媒体曝光都能查到，是压价和避坑的双重依据。']
+  ]},
+  {t:'第 3 步 · 产权与房屋核验',d:'这一步做完，才谈得上签约',items:[
+    ['g14','不动产登记查档','抵押、查封、共有人，三项必查。'],
+    ['g15','学位与户口核查','学位去学校/教育局，户口去派出所或让卖方出具承诺。'],
+    ['g16','欠费结清核查','物业、水电、燃气、维修基金。'],
+    ['g17','房屋质量与违建查验','渗水、结构改动、加建。可请第三方验房。']
+  ]},
+  {t:'第 4 步 · 议价与签约',d:'价格谈完再签，签完再谈就晚了',items:[
+    ['g18','用同小区真实挂牌与成交做锚','不拿"比均价贵"去砍，拿"同价位有更好选择"去谈。'],
+    ['g19','把让价换成条件','付款速度、家电家具、维修责任、税费分摊、交房时间。'],
+    ['g20','签《存量房买卖合同》','写清付款节点、贷款批不下来的处理、违约责任、户口迁出时限。'],
+    ['g21','签《房地产经纪服务合同》','确认中介已在住建部门备案，费用明码标价。']
+  ]},
+  {t:'第 5 步 · 资金监管与公积金申请',d:'钱和顺序，这两件事错了最贵',items:[
+    ['g22','与惠居公司签《托管协议书》','资金存入监管专户，托管本身不收费。绝不直付卖方或中介个人账户。'],
+    ['g23','首付进监管账户','过户完成前不要全额付给房东。'],
+    ['g24','过户前提交公积金贷款申请','顺序：申请 → 审批 → 过户 → 抵押 → 放款。'],
+    ['g25','确认网签价与计税价一致','不一致会导致贷款申请无效。'],
+    ['g26','问清能否带押过户','卖方有未结清贷款的，芜湖已推行带押过户，符合条件不必先凑钱解押。']
+  ]},
+  {t:'第 6 步 · 过户、抵押与交房',d:'最后一步，别在前面的努力上栽跟头',items:[
+    ['g27','过户缴税并领取新证','契税按套数和面积计，首套 90㎡ 以上 1.5%。'],
+    ['g28','办理抵押登记','公积金中心或受托银行办理，放款到监管账户。'],
+    ['g29','交房验收并抄表','水电气读数拍照，钥匙、门禁卡、车位、储藏室逐项交接。'],
+    ['g30','尾款结清与户口迁出','确认户口已迁出、费用已结清，再付尾款。'],
+    ['g31','办理地点备忘','湾沚区公积金业务在湾沚区市民服务中心 2 楼，去前先电话确认材料。']
+  ]}
+];
+
+/* ========== 视图 ========== */
+let view='list', curId=null, picked=new Set();
+
+function render(){
+  const app=document.getElementById('app');
+  const fb=document.getElementById('footbar');
+  if(view==='list'){app.innerHTML=vwList();fb.style.display='none';}
+  else if(view==='detail'){app.innerHTML=vwDetail();fb.style.display='block';
+    document.getElementById('footinner').innerHTML=`
+      <button class="btn ghost" onclick="backList()">返回列表</button>
+      <button class="btn danger" onclick="delHouse('${curId}')">删除</button>`;
+    updateResult();
+  }
+  else if(view==='compare'){app.innerHTML=vwCompare();fb.style.display='none';}
+  else if(view==='guide'){app.innerHTML=vwGuide();fb.style.display='none';}
+  else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';}
+  window.scrollTo(0,0);
+}
+function go(v){view=v;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));render();}
+function backList(){go('list');}
+
+/* ---------- 列表 ---------- */
+function vwList(){
+  if(!S.houses.length){
+    return `<div class="empty">
+      <h3>还没有录入房源</h3>
+      <p>录入第一套，系统会自动按房本年份算出首付比例、可贷年限和月供。<br>房龄卡在 10 年、20 年档口的，会直接给你标红。</p>
+      <button class="btn" onclick="newHouse()">+ 新增房源</button>
+    </div>`;
+  }
+  const cards=S.houses.map(h=>{
+    const c=calc(h);
+    const tierCls=c.d.tier===1?'ok':(c.d.tier===2?'warn':'bad');
+    const unitTxt=c.unit?Math.round(c.unit).toLocaleString('zh-CN')+' 元/㎡':'—';
+    const downTxt=c.d.r===null?'不可贷':(c.d.r*100)+'%';
+    return `<div class="hcard" data-st="${esc(h.status||'待看')}" onclick="openHouse('${h.id}')">
+      <div class="hc-top">
+        <div class="hc-name">${esc(h.community||'未命名房源')}</div>
+        <span class="badge">${esc(h.status||'待看')}</span>
+      </div>
+      <div class="hc-sub">${esc(h.area||'—')} ㎡ · ${esc(h.layout||'—')} · ${esc(h.floor||'—')}层/${esc(h.totalFloors||'—')}层 · ${esc(h.orient||'—')}</div>
+      <div class="hc-price">${h.total?wan(nv(h.total)):'—'}<span> 万</span></div>
+      <div class="hc-sub">${unitTxt} · 房龄 ${c.age} 年</div>
+      <div class="hc-metrics">
+        <div class="metric"><i>首付</i><b class="${c.d.tier>=2?'warn':''}">${downTxt}</b></div>
+        <div class="metric"><i>可贷年限</i><b class="${c.years<15?'warn':''}">${c.years} 年</b></div>
+        <div class="metric"><i>月供</i><b>${c.monthly?Math.round(c.monthly).toLocaleString('zh-CN'):'—'}</b></div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12.5px;color:var(--mute);">共 ${S.houses.length} 套 · 数据保存在本机浏览器，记得定期导出备份</div>
+      <button class="btn sm" onclick="newHouse()">+ 新增房源</button>
+    </div>
+    <div class="grid">${cards}</div>`;
+}
+
+/* ---------- 详情 ---------- */
+function newHouse(){
+  const h={id:uid(),community:'',area:'',total:'',layout:'3室2厅1卫',floor:'',totalFloors:'',
+    orient:'南北',buildYear:new Date().getFullYear()-5,fee:1.2,status:'待看',
+    houseCount:1,listingDate:'',agent:'',notes:'',target:'',checks:{},offers:[]};
+  S.houses.unshift(h);save();curId=h.id;go('detail');
+}
+function openHouse(id){curId=id;go('detail');}
+
+function vwDetail(){
+  const h=getHouse(curId); if(!h) return '<div class="empty"><h3>房源不存在</h3></div>';
+  const F=(k,l,ph,type='text')=>`<div class="field"><label>${l}</label>
+    <input type="${type}" data-f="${k}" value="${esc(h[k]??'')}" placeholder="${ph||''}"></div>`;
+  return `
+  <div class="dhead">
+    <div class="l">
+      <h2>${esc(h.community||'新录入房源')}</h2>
+      <div class="meta">录入后每次修改都会自动保存</div>
+    </div>
+    <div class="field" style="min-width:120px;">
+      <label>跟进状态</label>
+      <select data-f="status">${STATUS.map(s=>`<option ${h.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    </div>
+  </div>
+
+  <div id="alerts"></div>
+  <div class="result" id="result"></div>
+
+  <div class="panel">
+    <h3>房源基本信息</h3>
+    <div class="form">
+      <div class="field"><label>小区 / 房源名称 *</label><input data-f="community" value="${esc(h.community)}" placeholder="如：南湖天悦府"></div>
+      <div class="field"><label>建筑面积（㎡）*</label><input type="number" step="0.01" data-f="area" value="${esc(h.area)}" placeholder="104"></div>
+      <div class="field"><label>挂牌总价（元）*</label><input type="number" step="1000" data-f="total" value="${esc(h.total)}" placeholder="398000"></div>
+      <div class="field"><label>建成年份（以房本为准）*</label><input type="number" data-f="buildYear" value="${esc(h.buildYear)}" placeholder="2018"></div>
+      <div class="field"><label>户型</label><input data-f="layout" value="${esc(h.layout)}" placeholder="3室2厅1卫"></div>
+      <div class="field"><label>所在楼层</label><input data-f="floor" value="${esc(h.floor)}" placeholder="2"></div>
+      <div class="field"><label>总层数</label><input data-f="totalFloors" value="${esc(h.totalFloors)}" placeholder="18"></div>
+      <div class="field"><label>朝向</label><input data-f="orient" value="${esc(h.orient)}" placeholder="南北"></div>
+      <div class="field"><label>物业费（元/㎡/月）</label><input type="number" step="0.1" data-f="fee" value="${esc(h.fee)}" placeholder="1.2"></div>
+      <div class="field"><label>家庭现有住房套数</label>
+        <select data-f="houseCount">
+          <option value="1" ${nv(h.houseCount,1)===1?'selected':''}>1 套（首套）</option>
+          <option value="2" ${nv(h.houseCount,1)===2?'selected':''}>2 套（二套）</option>
+        </select>
+      </div>
+      <div class="field"><label>挂牌日期</label><input type="date" data-f="listingDate" value="${esc(h.listingDate)}"></div>
+      <div class="field"><label>中介 / 联系人</label><input data-f="agent" value="${esc(h.agent)}" placeholder="姓名 + 电话"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>核验清单（这套房）</h3>
+    ${CHECKS.map(gr=>`
+      <div class="chk-group">
+        <h4>${gr.g}</h4>
+        ${gr.items.map(([k,t,d])=>{
+          const st=h.checks&&h.checks[k]||'';
+          return `<div class="chk ${st}" data-k="${k}">
+            <div class="tick" onclick="tickCheck('${k}')">${st==='done'?'✓':(st==='issue'?'!':'')}</div>
+            <div class="body"><b>${t}</b><p>${d}</p></div>
+            <div class="flag" onclick="flagCheck('${k}')">${st==='issue'?'有问题':(st==='done'?'已核实':'标记')}</div>
+          </div>`;
+        }).join('')}
+      </div>`).join('')}
+  </div>
+
+  <div class="panel">
+    <h3>议价记录</h3>
+    <div class="form" style="margin-bottom:14px;">
+      <div class="field"><label>我的目标成交价（元）</label><input type="number" step="1000" data-f="target" value="${esc(h.target)}" placeholder="345000"></div>
+      <div class="field" style="justify-content:flex-end;">
+        <button class="btn sm" onclick="addOffer()" style="width:100%;">+ 记录一次出价</button>
+      </div>
+    </div>
+    <div id="offers">${(h.offers||[]).map((o,i)=>`
+      <div class="nego-row">
+        <span class="d">${esc(o.date)}</span>
+        <span class="p">${wan(o.price)} 万</span>
+        <span class="n">${esc(o.note||'')}</span>
+        <button class="btn sm ghost" onclick="rmOffer(${i})">删</button>
+      </div>`).join('') || '<div style="color:var(--mute);font-size:12.5px;padding:6px 0;">还没有出价记录</div>'}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>备注</h3>
+    <div class="field full"><textarea data-f="notes" placeholder="房东卖房原因、看房感受、邻居反馈、中介说的话……">${esc(h.notes)}</textarea></div>
+  </div>`;
+}
+
+/* ---------- 结果面板 ---------- */
+function updateResult(){
+  const h=getHouse(curId); if(!h) return;
+  const c=calc(h);
+  const box=document.getElementById('result');
+  const al=document.getElementById('alerts');
+  if(!box) return;
+
+  const downPct=Math.round(c.downPayPct*100);
+  box.innerHTML=`
+    <div class="res-grid">
+      <div class="res-item"><i>房龄</i><b>${c.age}<small> 年</small></b></div>
+      <div class="res-item"><i>首付比例</i><b class="${c.d.tier>=2?'danger':''}">${c.d.r===null?'—':(c.d.r*100)+'%'}<small> ${c.d.r===null?'不可贷':''}</small></b></div>
+      <div class="res-item"><i>首付金额</i><b class="danger">${c.price?wan(c.downPay):'—'}<small> 万</small></b></div>
+      <div class="res-item"><i>可贷年限</i><b>${c.years}<small> 年</small></b></div>
+      <div class="res-item"><i>可贷额度</i><b>${c.price?wan(c.loan):'—'}<small> 万</small></b></div>
+      <div class="res-item"><i>月供</i><b class="good">${c.monthly?Math.round(c.monthly).toLocaleString('zh-CN'):'—'}<small> 元</small></b></div>
+    </div>
+    <div class="res-note">
+      按房龄 ${c.age} 年（${c.year} 年建）对应「${c.d.label}」档，首付不低于 ${c.d.r===null?'—':c.d.r*100+'%'}；
+      年限取 min(30−房龄=${c.byHouse}年, 退休后5年−年龄=${c.byAge}年) = <b style="color:#fff">${c.years} 年</b>；
+      利率 ${S.settings.rate}%，等额本息${c.loanShort?'；<b style="color:#F09B87">已触及额度上限 '+c.cap+' 万，差额需提高首付</b>':''}。
+    </div>
+    <div class="res-note" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);">
+      落地总成本：房款 ${wan(c.price)} 万 + 契税 ${wan(c.deed)} 万（${c.deedRatePct}%）+ 中介 ${wan(c.agent)} 万 + 维修基金 ${wan(c.fund)} 万 =
+      <b style="color:#fff;font-size:15px">${wan(c.totalCost)} 万</b>
+      ${h.target?` · 目标价 ${wan(nv(h.target))} 万，议价空间 <b style="color:#8FD3AE">${wan(c.price-nv(h.target))} 万</b>`:''}
+    </div>`;
+
+  al.innerHTML=c.alertMsg?`<div class="alert ${c.alertType}">${c.alertMsg}</div>`:'';
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.f; if(!f||!curId)return;
+  const h=getHouse(curId); if(!h)return;
+  let v=e.target.value;
+  if(['area','total','buildYear','fee','target','floor','totalFloors','houseCount'].includes(f)) v=v===''?'':Number(v);
+  h[f]=v; save(); updateResult();
+});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.f; if(!f||!curId)return;
+  const h=getHouse(curId); if(!h)return;
+  h[f]=e.target.value; save(); updateResult();
+});
+
+function tickCheck(k){
+  const h=getHouse(curId); h.checks=h.checks||{};
+  h.checks[k]= h.checks[k]==='done' ? '' : 'done';
+  save(); paintCheck(k);
+}
+function flagCheck(k){
+  const h=getHouse(curId); h.checks=h.checks||{};
+  h.checks[k]= h.checks[k]==='issue' ? '' : 'issue';
+  save(); paintCheck(k);
+}
+function paintCheck(k){
+  const h=getHouse(curId); const st=h.checks[k]||'';
+  const el=document.querySelector('.chk[data-k="'+k+'"]');
+  if(!el) return;
+  el.className='chk '+st;
+  el.querySelector('.tick').textContent = st==='done'?'✓':(st==='issue'?'!':'');
+  el.querySelector('.flag').textContent = st==='issue'?'有问题':(st==='done'?'已核实':'标记');
+}
+function addOffer(){
+  const h=getHouse(curId);
+  const p=prompt('这次出价多少万元？（只填数字，如 35.0）');
+  if(!p)return;
+  const num=parseFloat(p);
+  if(isNaN(num)){alert('请输入数字');return;}
+  const note=prompt('备注（可留空）：如"首轮报价，列了三条硬伤"')||'';
+  h.offers=h.offers||[];
+  h.offers.push({date:new Date().toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'}),price:num*10000,note});
+  save(); render();
+}
+function rmOffer(i){const h=getHouse(curId);h.offers.splice(i,1);save();render();}
+function delHouse(id){
+  if(!confirm('确认删除这套房源？删除后不可恢复。'))return;
+  S.houses=S.houses.filter(h=>h.id!==id);save();go('list');
+}
+
+/* ---------- 对比 ---------- */
+function togglePick(id,el){
+  if(el.checked)picked.add(id); else picked.delete(id);
+  if(picked.size>4){el.checked=false;picked.delete(id);alert('最多同时对比 4 套');}
+  render();
+}
+function vwCompare(){
+  if(S.houses.length<2) return `<div class="empty"><h3>至少录入 2 套才能对比</h3>
+    <p>对比会按首付、年限、月供、落地成本排在同一张表里，方便判断哪套真的更划算。</p>
+    <button class="btn" onclick="go('list')">回房源库</button></div>`;
+
+  const list=S.houses.filter(h=>picked.has(h.id));
+  const sel=list.length?list:S.houses.slice(0,3);
+  const rows=[
+    ['总价',h=>wan(nv(h.total))+' 万'],
+    ['面积',h=>esc(h.area)+' ㎡'],
+    ['单价',h=>{const c=calc(h);return c.unit?Math.round(c.unit).toLocaleString('zh-CN')+' 元/㎡':'—';}],
+    ['建成 / 房龄',h=>{const c=calc(h);return c.year+' 年 / '+c.age+' 年';}],
+    ['楼层',h=>esc(h.floor||'—')+' / '+esc(h.totalFloors||'—')],
+    ['首付比例',h=>{const c=calc(h);return c.d.r===null?'不可贷':c.d.r*100+'%';}],
+    ['首付金额',h=>wan(calc(h).downPay)+' 万'],
+    ['可贷年限',h=>calc(h).years+' 年'],
+    ['月供',h=>Math.round(calc(h).monthly).toLocaleString('zh-CN')+' 元'],
+    ['契税+中介+基金',h=>{const c=calc(h);return wan(c.deed+c.agent+c.fund)+' 万';}],
+    ['落地总成本',h=>wan(calc(h).totalCost)+' 万'],
+    ['物业费',h=>esc(h.fee||'—')+' 元/㎡'],
+    ['状态',h=>esc(h.status||'待看')]
+  ];
+  return `<div class="panel" style="margin-bottom:14px;">
+      <h3>选择要对比的房源（最多 4 套）</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 18px;">
+        ${S.houses.map(h=>`<label class="pick"><input type="checkbox" ${sel.includes(h)?'checked':''} onchange="togglePick('${h.id}',this)">
+          ${esc(h.community||'未命名')} <span style="color:var(--mute);font-size:12px">${esc(h.area)}㎡</span></label>`).join('')}
+      </div>
+    </div>
+    <p class="hint" style="margin:0 0 8px;">表格可左右滑动查看更多房源 →</p>
+    <div class="cmp-wrap"><table class="cmp">
+      <thead><tr><th></th>${sel.map(h=>`<th>${esc(h.community||'未命名')}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([label,fn])=>`<tr><th>${label}</th>${sel.map(h=>`<td>${fn(h)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <p class="hint">对比只做辅助判断。真正决定你能不能买的是：产权是否干净、资金是否走监管、公积金申请是否在过户前提交。</p>`;
+}
+
+/* ---------- 流程清单 ---------- */
+function vwGuide(){
+  const total=GUIDE.reduce((a,g)=>a+g.items.length,0);
+  const done=Object.values(S.guide).filter(Boolean).length;
+  return `<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-size:16px;font-weight:700;">湾沚区 · 公积金买二手房全流程</div>
+        <div style="font-size:12.5px;color:var(--mute);margin-top:3px;">已完成 ${done} / ${total} 项</div>
+      </div>
+      <div id="pctText" style="font-size:26px;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;">${Math.round(done/total*100)}%</div>
+    </div>
+    <div style="height:5px;background:var(--soft);border-radius:3px;overflow:hidden;">
+      <div id="pctBar" style="height:100%;width:${done/total*100}%;background:var(--green);transition:width .3s;"></div>
+    </div>
+  </div>
+  ${GUIDE.map((g,gi)=>`
+    <div class="panel">
+      <h3>${g.t}</h3>
+      <p style="font-size:12.5px;color:var(--mute);margin:-8px 0 12px;">${g.d}</p>
+      ${g.items.map(([k,t,d])=>`
+        <div class="chk ${S.guide[k]?'done':''}" data-gk="${k}">
+          <div class="tick" onclick="tickGuide('${k}')">${S.guide[k]?'✓':''}</div>
+          <div class="body"><b>${t}</b><p>${d}</p></div>
+        </div>`).join('')}
+    </div>`).join('')}
+  <div class="panel" style="background:var(--soft);border-style:dashed;">
+    <h3 style="border:none;padding-bottom:0;margin-bottom:10px;">记住这个顺序</h3>
+    <p style="font-size:13.5px;line-height:2;margin:0;">
+      拿房本年份算首付与年限 → 查公积金资格 → 看房同步查产权学位 → 签约后走资金监管 →
+      <b style="color:var(--brick)">过户前</b>提交公积金贷款申请 → 批贷后再过户和抵押 → 交房结清尾款。
+    </p>
+    <p style="font-size:12.5px;color:var(--mute);margin:10px 0 0;">
+      顺序错一步，最贵的两种结果：贷款批不下来，或钱付了过不了户。
+    </p>
+  </div>`;
+}
+function tickGuide(k){
+  S.guide[k]=!S.guide[k];save();
+  const el=document.querySelector('.chk[data-gk="'+k+'"]');
+  if(el){
+    el.className='chk '+(S.guide[k]?'done':'');
+    el.querySelector('.tick').textContent=S.guide[k]?'✓':'';
+  }
+  const total=GUIDE.reduce((a,g)=>a+g.items.length,0);
+  const done=Object.values(S.guide).filter(Boolean).length;
+  const t=document.getElementById('pctText'), b=document.getElementById('pctBar');
+  if(t) t.textContent=Math.round(done/total*100)+'%';
+  if(b) b.style.width=(done/total*100)+'%';
+}
+
+/* ---------- 设置 ---------- */
+function vwSettings(){
+  const s=S.settings;
+  return `<div class="panel">
+    <h3>测算参数</h3>
+    <div class="form">
+      <div class="field"><label>我的年龄</label><input type="number" data-s="age" value="${s.age}"></div>
+      <div class="field"><label>法定退休年龄</label><input type="number" data-s="retire" value="${s.retire}"></div>
+      <div class="field"><label>公积金贷款年利率（%）</label><input type="number" step="0.05" data-s="rate" value="${s.rate}"></div>
+      <div class="field"><label>贷款人</label>
+        <select data-s="couple">
+          <option value="0" ${!s.couple?'selected':''}>单人（额度上限 ${s.capSingle} 万）</option>
+          <option value="1" ${s.couple?'selected':''}>夫妻双方（上限 ${s.capCouple} 万）</option>
+        </select>
+      </div>
+      <div class="field"><label>单人额度上限（万）</label><input type="number" data-s="capSingle" value="${s.capSingle}"></div>
+      <div class="field"><label>夫妻额度上限（万）</label><input type="number" data-s="capCouple" value="${s.capCouple}"></div>
+      <div class="field"><label>中介费率（%）</label><input type="number" step="0.1" data-s="agentRate" value="${s.agentRate}"></div>
+      <div class="field"><label>维修基金比例（%）</label><input type="number" step="0.1" data-s="fundRate" value="${s.fundRate}"></div>
+    </div>
+    <p class="hint">契税按芜湖口径自动计算：首套 90㎡ 以下 1%、以上 1.5%；二套 90㎡ 以下 1%、以上 2%。<br>
+    房龄档位：≤10 年首付 20%；11–20 年 40%；21–30 年 50%；超 30 年不予贷款。贷款年限取「30−房龄」与「退休后 5 年−年龄」的较小值。</p>
+  </div>
+
+  <div class="panel">
+    <h3>数据备份</h3>
+    <p style="font-size:13px;color:var(--mute);margin:0 0 14px;">数据只存在这台设备的浏览器里。换手机、清缓存都会丢，建议每录入几套就导出一次。</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn" onclick="exportData()">导出备份（JSON）</button>
+      <button class="btn ghost" onclick="document.getElementById('imp').click()">导入备份</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
+      <button class="btn danger" onclick="clearAll()">清空全部数据</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>这个工具不做什么</h3>
+    <p style="font-size:13px;line-height:1.9;color:#3C4A44;margin:0;">
+      它不查真实产权、不核真实学位、不给贷款承诺。它只做三件事：把房龄换算成首付和年限、把每套房的信息和核验结果记在一处、把该走的流程摆在眼前别漏。<br><br>
+      最终数字以公积金中心和银行的实际核定为准。签约前，产权查档、学位核实、贷款预审，这三样一样都不能省。
+    </p>
+  </div>`;
+}
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.s; if(!k)return;
+  const s=S.settings;
+  if(k==='couple') s.couple=(e.target.value==='1');
+  else s[k]=Number(e.target.value)||0;
+  save();
+});
+document.addEventListener('change',e=>{
+  const k=e.target.dataset.s; if(!k)return;
+  if(k==='couple'){S.settings.couple=(e.target.value==='1');save();render();}
+});
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='房源记录_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+function importData(el){
+  const f=el.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.houses) throw 0;
+      if(!confirm('导入将覆盖当前所有数据，确认？'))return;
+      S=Object.assign(defState(),d);save();go('list');
+    }catch(e){alert('文件格式不对，请选择本工具导出的 JSON');}
+  };
+  r.readAsText(f);
+}
+function clearAll(){
+  if(!confirm('将删除全部房源与记录，不可恢复。确认？'))return;
+  if(!confirm('再确认一次：真的要清空吗？'))return;
+  S=defState();save();go('list');
+}
+
+/* ========== 启动 ========== */
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; go(b.dataset.view);
+});
+render();
+
+/* ---- 原生壳适配 ---- */
+(function(){
+  const C = window.Capacitor;
+  const isNative = !!(C && C.isNativePlatform && C.isNativePlatform());
+
+  // 安卓返回键：详情页回列表，列表页退出
+  if (isNative && C.Plugins && C.Plugins.App) {
+    C.Plugins.App.addListener('backButton', () => {
+      if (view !== 'list') { go('list'); }
+      else if (C.Plugins.App.exitApp) { C.Plugins.App.exitApp(); }
+    });
+    // 状态栏配色
+    if (C.Plugins.StatusBar) {
+      C.Plugins.StatusBar.setBackgroundColor({ color: '#1F3D35' }).catch(()=>{});
+      C.Plugins.StatusBar.setStyle({ style: 'DARK' }).catch(()=>{});
+    }
+  }
+
+  // 网页版离线缓存（原生壳内不注册，避免版本卡死）
+  if (!isNative && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
