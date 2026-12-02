@@ -276,6 +276,33 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
 .upcard .btn{width:100%;justify-content:center;}
 .warncard{background:#FFF7E9;border:1px solid #E6C48C;}
 .warncard b{color:#8A5A17;}
+.bestbox{background:linear-gradient(135deg,#1F3D35,#2C5548);border-radius:11px;padding:14px 15px;margin-top:12px;color:#EFE9DC;position:relative;}
+.btag{position:absolute;top:12px;right:13px;font-size:10.5px;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px;color:#D8E8DF;}
+.bmain b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.2px;padding-right:76px;}
+.bmain span{font-size:12px;color:#BFD3C9;}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:12px;}
+.bgrid>div{background:#264B40;padding:9px 8px;}
+.bgrid i{display:block;font-style:normal;font-size:10.5px;color:#A9C2B7;margin-bottom:2px;}
+.bgrid b{font-size:14px;font-variant-numeric:tabular-nums;}
+.bgrid b.good{color:#8FD3AE;}
+.bgrid b.bad{color:#F09B87;}
+.bhint{font-size:11.5px;color:#BFD3C9;line-height:1.65;margin-top:9px;}
+.bestbox.plain{background:var(--soft);color:var(--ink);}
+.bestbox.plain .bmain b{color:var(--deep);}
+.bestbox.plain .bmain span{color:var(--mute);}
+.bestbox.plain .bhint{color:var(--mute);}
+.plantb-wrap{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch;}
+table.plantb{border-collapse:collapse;width:100%;font-size:12.5px;}
+table.plantb th{font-weight:500;color:var(--mute);font-size:11px;text-align:right;padding:7px 5px;border-bottom:1px solid var(--line);white-space:nowrap;}
+table.plantb th:first-child,table.plantb td:first-child{text-align:left;}
+table.plantb td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:#3C4A44;white-space:nowrap;}
+table.plantb tr.hl td{background:#F0F7F2;font-weight:600;color:var(--deep);}
+table.plantb tbody tr{cursor:pointer;}
+table.plantb tbody tr:active td{background:var(--soft);}
+.tag{font-size:10px;padding:2px 6px;border-radius:999px;white-space:nowrap;}
+.tag.best{background:var(--green);color:#fff;}
+.tag.ok{background:#E6F0E9;color:var(--green);}
+.tag.no{background:#FBEDE8;color:var(--brick);}
 @media print{
   .top,.footbar,nav{display:none !important;}
   body{background:#fff;}
@@ -312,8 +339,8 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.2.0';
-const SCHEMA      = 2;
+const APP_VERSION = '1.3.0';
+const SCHEMA      = 3;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
 const LS_SNAP = 'wh_house_assist_snap'; // 自动快照（最近 3 份）
@@ -329,7 +356,7 @@ const STATUS=['待看','已看','在谈','已定','放弃'];
 /* ========== 状态 ========== */
 function defSettings(){
   return {age:32,retire:60,rate:2.6,couple:false,capSingle:70,capCouple:90,
-          deedRate:1.5,agentRate:2,fundRate:2};
+          deedRate:1.5,agentRate:2,fundRate:2,fundMonthly:0,fundBalance:0};
 }
 function defState(){
   return {
@@ -345,7 +372,7 @@ function defState(){
 function normalizeHouse(h){
   const base={id:'',community:'',area:'',total:'',layout:'',floor:'',totalFloors:'',
     orient:'',buildYear:'',fee:'',status:'待看',houseCount:1,listingDate:'',agent:'',
-    notes:'',target:'',checks:{},offers:[],createdAt:0,updatedAt:0};
+    notes:'',target:'',checks:{},offers:[],loanYears:'',repay:'',createdAt:0,updatedAt:0};
   const o=Object.assign(base,h||{});
   if(!o.id) o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(!o.checks||typeof o.checks!=='object') o.checks={};
@@ -364,6 +391,15 @@ function migrate(d){
   const steps={
     1: st=>{                                   // 1.0.x 无 schema
       st.houses=(st.houses||[]).map(normalizeHouse);
+      return st;
+    },
+    3: st=>{                                   // 1.3.0：还款方案参数
+      st.settings=Object.assign(defSettings(), st.settings||{});
+      st.houses=(st.houses||[]).map(hh=>{
+        if(hh.loanYears===undefined) hh.loanYears='';
+        if(hh.repay===undefined) hh.repay='';
+        return hh;
+      });
       return st;
     },
     2: st=>{                                   // 1.1.0：参数可扩展，房源补时间戳
@@ -468,6 +504,165 @@ function uid(){return 'h'+Date.now().toString(36)+Math.random().toString(36).sli
 function getHouse(id){return S.houses.find(h=>h.id===id);}
 
 /* ========== 核心计算 ========== */
+/* ========== 还款方案测算 ========== */
+/* 等额本息 / 等额本金
+   P 本金、ratePct 年利率%、years 年限、method 'ep' 本息 / 'epr' 本金 */
+function loanStats(P, ratePct, years, method){
+  const P0 = Math.max(0, nv(P, 0));
+  const n = Math.max(1, Math.round(Math.max(1, nv(years, 1)) * 12));
+  const i = Math.max(0, nv(ratePct, 2.6)) / 100 / 12;
+
+  if (P0 <= 0) return {n:n, first:0, last:0, avg:0, total:0, interest:0, method:method};
+
+  if (method === 'epr') {
+    const mp = P0 / n;
+    const first = mp + P0 * i;
+    const last = mp + mp * i;
+    const total = P0 + P0 * i * (n + 1) / 2;   // 利息逐月递减，等差求和
+    return {n:n, first:first, last:last, avg:(first + last) / 2,
+            total:total, interest:total - P0, method:'epr'};
+  }
+
+  const a = i > 0 ? P0 * i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1) : P0 / n;
+  return {n:n, first:a, last:a, avg:a, total:a * n, interest:a * n - P0, method:'ep'};
+}
+
+/* 枚举年限，算出两种还款方式 */
+function buildPlans(loan, ratePct, maxYears, balance, useBalance){
+  const P = Math.max(0, nv(loan, 0) - (useBalance ? nv(balance, 0) : 0));
+  const cap = Math.max(1, Math.floor(nv(maxYears, 1)));
+  const rows = [];
+  for (let y = 1; y <= cap; y++){
+    rows.push({
+      years: y,
+      ep: loanStats(P, ratePct, y, 'ep'),
+      epr: loanStats(P, ratePct, y, 'epr')
+    });
+  }
+  return {P:P, rows:rows};
+}
+
+/* 在「首月月供 ≤ 每月公积金」的方案里，挑总利息最低的 */
+function pickBest(rows, fund){
+  const F = Math.max(0, nv(fund, 0));
+  if (F <= 0) return null;
+
+  let best = null;
+  rows.forEach(r=>{
+    [['ep', r.ep], ['epr', r.epr]].forEach(pair=>{
+      const m = pair[0], s = pair[1];
+      const covered = s.first <= F * 1.005 + 1;   // 允许 0.5% 误差
+      if (!covered) return;
+      if (!best || s.interest < best.interest){
+        best = {years:r.years, method:m, interest:s.interest,
+                first:s.first, total:s.total, n:s.n};
+      }
+    });
+  });
+  return best;
+}
+
+/* ---------- 详情页的还款方案区 ---------- */
+function renderPlan(h, c){
+  const st = S.settings;
+  const fund = nv(st.fundMonthly, 0);
+  const bal  = nv(st.fundBalance, 0);
+  const rate = nv(st.rate, 2.6);
+  const loan = nv(c.loan, 0);
+  const maxY = nv(c.maxYears, c.years);
+
+  if (!(loan > 0)) {
+    return '<p class="hint" style="margin:12px 0 0;">先填写总价算出贷款金额，这里才会给出方案。</p>';
+  }
+  if (!(maxY > 0)) {
+    return '<p class="hint" style="margin:12px 0 0;color:var(--brick);">按当前房龄与年龄，可贷年限为 0，无法办理公积金贷款。</p>';
+  }
+
+  const built = buildPlans(loan, rate, maxY, bal, bal > 0);
+  const rows = built.rows;
+  const best = pickBest(rows, fund);
+  const curYears = nv(c.years, maxY);
+  const curRow = rows.find(r=>r.years === Math.round(curYears)) || rows[rows.length - 1];
+
+  /* 推荐卡片 */
+  let bestHtml = '';
+  if (best){
+    const name = best.method === 'epr' ? '等额本金' : '等额本息';
+    const gap = fund - best.first;
+    const saveVs = curRow ? (curRow.ep.interest - best.interest) : 0;
+    bestHtml = `
+      <div class="bestbox">
+        <div class="btag">总利息最低</div>
+        <div class="bmain"><b>${name} · ${best.years} 年</b><span>首月月供 ${Math.round(best.first).toLocaleString('zh-CN')} 元</span></div>
+        <div class="bgrid">
+          <div><i>总利息</i><b>${wan(best.interest)}<small> 万</small></b></div>
+          <div><i>每月公积金</i><b>${Math.round(fund).toLocaleString('zh-CN')}<small> 元</small></b></div>
+          <div><i>${gap >= 0 ? '每月结余' : '每月需补'}</i><b class="${gap >= 0 ? 'good' : 'bad'}">${Math.abs(Math.round(gap)).toLocaleString('zh-CN')}<small> 元</small></b></div>
+        </div>
+        ${saveVs > 1 ? `<div class="bhint">比当前 ${Math.round(curYears)} 年等额本息少付利息 <b>${wan(saveVs)} 万</b></div>` : ''}
+        ${bal > 0 ? `<div class="bhint">已把账户余额 ${wan(bal)} 万一次性冲抵本金，贷款额降到 ${wan(built.P)} 万。</div>` : ''}
+      </div>`;
+  } else {
+    const top = rows[rows.length - 1];
+    const need = Math.round(top.ep.first - fund);
+    bestHtml = `
+      <div class="bestbox plain">
+        <div class="bmain"><b>先填「每月公积金入账」</b><span>填完自动挑总利息最低的组合</span></div>
+        <div class="bhint">按最长 ${top.years} 年算，月供约 ${Math.round(top.ep.first).toLocaleString('zh-CN')} 元。${
+          fund > 0 ? `当前公积金每月 ${Math.round(fund).toLocaleString('zh-CN')} 元，缺口约 <b>${need.toLocaleString('zh-CN')}</b> 元。` : ''}</div>
+      </div>`;
+  }
+
+  /* 年限对比表 */
+  const candidates = [...new Set([maxY, best ? best.years : 0, 25, 20, 15, 10, 5]
+      .map(v=>Math.round(v))
+      .filter(v=>v >= 1 && v <= maxY))].sort((a,b)=>b - a);
+
+  const tr = candidates.map(y=>{
+    const r = rows.find(x=>x.years === y);
+    if (!r) return '';
+    const isBest = best && best.years === y;
+    const inFund = fund > 0 && r.ep.first <= fund * 1.005 + 1;
+    const tag = isBest ? '<span class="tag best">推荐</span>'
+              : (fund <= 0 ? '' : (inFund ? '<span class="tag ok">够</span>' : '<span class="tag no">需补</span>'));
+    return `<tr class="${isBest?'hl':''}" onclick="setLoanYears(${y})">
+      <td>${y} 年</td>
+      <td>${Math.round(r.ep.first).toLocaleString('zh-CN')}</td>
+      <td>${wan(r.ep.interest)} 万</td>
+      <td>${wan(r.epr.interest)} 万</td>
+      <td>${tag}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px;">
+      <span class="hint" style="margin:0;">点任意一行，直接把贷款年限设成它</span>
+      <button class="mini" onclick="setLoanYears('')">恢复自动</button>
+    </div>
+    ${bestHtml}
+    ${bal>0?`<p class="hint" style="margin:10px 0 0;">下表已按先用余额 ${wan(bal)} 万冲抵本金测算；上方深色面板未计入余额。</p>`:''}
+    <div class="plantb-wrap">
+      <table class="plantb">
+        <thead><tr><th>年限</th><th>月供·本息</th><th>利息·本息</th><th>利息·本金</th><th style="text-align:right;padding-right:10px;">判断</th></tr></thead>
+        <tbody>${tr}</tbody>
+      </table>
+    </div>
+    <p class="hint" style="margin:10px 0 0;">
+      月供列是等额本息的首月金额；等额本金首月约高 10–30%，但随后逐月递减，总利息更少。
+      公积金月缴存额按「个人 + 单位」合计填。<br>
+      有闲钱想提前还，选<b>「缩短期限」</b>比「减少月供」省得多——期限一变短，后面每一年的利息都不用付了。
+    </p>`;
+}
+
+function setLoanYears(y){
+  const h = getHouse(curId); if (!h) return;
+  // 输入框若还聚焦，render 移除它会触发 change 把旧值写回，这里先失焦
+  const a = document.activeElement;
+  if (a && a.dataset && a.dataset.f === 'loanYears') a.blur();
+  h.loanYears = (y === '' || y == null) ? '' : Number(y);
+  save(); render();
+}
+
 function downRatio(age){
   if(age<=10) return {r:0.20,label:'10 年（含）以内',tier:1};
   if(age<=20) return {r:0.40,label:'10–20 年（含）',tier:2};
@@ -486,7 +681,14 @@ function calc(h){
   // 贷款年限：房屋年限 + 贷款年限 ≤ 30；到期不超退休后5年
   const byHouse=Math.max(0, 30-age);
   const byAge=Math.max(0, nv(st.retire,60)+5-nv(st.age,32));
-  let years=Math.min(byHouse,byAge);
+  const maxYears=Math.max(0, Math.min(byHouse,byAge));
+
+  // 允许手动指定年限，但不能超过政策上限
+  let years=maxYears;
+  if(h.loanYears!=='' && h.loanYears!=null){
+    years=Math.min(Math.max(1, Math.round(nv(h.loanYears, maxYears))), maxYears);
+  }
+  years=Math.max(0, years);
 
   const cap=st.couple? nv(st.capCouple,90): nv(st.capSingle,70);
   const loanByRatio=d.r===null?0: price*(1-d.r);
@@ -495,11 +697,12 @@ function calc(h){
   const downPay=price-loan;
   const loanShort=loanByRatio>loanCapYuan;
 
-  // 月供（等额本息）
+  // 月供：默认等额本息，可切换等额本金（首月月供）
+  const repay = h.repay==='epr' ? 'epr' : 'ep';
+  const st1 = loanStats(loan, st.rate, years, repay);
+  const monthly = years>0 ? st1.first : 0;
   const i=nv(st.rate,2.6)/100/12;
   const n=years*12;
-  let monthly=0;
-  if(n>0&&loan>0) monthly= loan*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1);
 
   // 税费
   const houses=Math.max(1, nv(h.houseCount,1));
@@ -540,7 +743,7 @@ function calc(h){
     alertMsg=`房龄 ${age} 年，已进入 <b>${d.label}</b> 档，首付不低于 ${d.r*100}%。同样是 100 万总价，比 10 年内房源多掏 ${money(1000000*(d.r-0.2))}。`;
   }
 
-  return {age,year,price,area,unit,d,years,byHouse,byAge,cap,loan,downPay,
+  return {age,year,price,area,unit,d,years,maxYears,repay,byHouse,byAge,cap,loan,downPay,
           loanShort,monthly,deed,agent,fund,totalCost,deedRatePct,
           downPayPct: price>0?downPay/price:0, alertMsg,alertType};
 }
@@ -710,6 +913,7 @@ function openHouse(id){curId=id;go('detail');}
 
 function vwDetail(){
   const h=getHouse(curId); if(!h) return '<div class="empty"><h3>房源不存在</h3></div>';
+  const c0=calc(h);
   const F=(k,l,ph,type='text')=>`<div class="field"><label>${l}</label>
     <input type="${type}" data-f="${k}" value="${esc(h[k]??'')}" placeholder="${ph||''}"></div>`;
   return `
@@ -726,6 +930,23 @@ function vwDetail(){
 
   <div id="alerts"></div>
   <div class="result" id="result"></div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h3>公积金还款方案</h3>
+    <p class="hint" style="margin:0 0 12px;">
+      填「每月公积金入账」，系统会在月供不超过它的方案里，挑总利息最低的那个。年限也能手动改。
+    </p>
+    <div class="form">
+      <div class="field"><label>每月公积金入账（元）</label>
+        <input type="number" data-s="fundMonthly" value="${nv(S.settings.fundMonthly,0)}" placeholder="个人+单位合计"></div>
+      <div class="field"><label>公积金账户余额（元）</label>
+        <input type="number" data-s="fundBalance" value="${nv(S.settings.fundBalance,0)}" placeholder="0"></div>
+      <div class="field full"><label>贷款年限（年）${c0.maxYears>0?'· 最长 '+c0.maxYears+' 年':''}</label>
+        <input type="number" data-f="loanYears" min="1" max="${c0.maxYears||30}"
+               value="${h.loanYears??''}" placeholder="留空 = 按上限自动"></div>
+    </div>
+    <div id="planResult"></div>
+  </div>
 
   <div class="panel">
     <h3>房源基本信息</h3>
@@ -820,6 +1041,9 @@ function updateResult(){
     </div>`;
 
   al.innerHTML=c.alertMsg?`<div class="alert ${c.alertType}">${c.alertMsg}</div>`:'';
+
+  const pb=document.getElementById('planResult');
+  if(pb) pb.innerHTML=renderPlan(h,c);
 }
 
 /* ---------- 交互 ---------- */
@@ -827,13 +1051,15 @@ document.addEventListener('input',e=>{
   const f=e.target.dataset.f; if(!f||!curId)return;
   const h=getHouse(curId); if(!h)return;
   let v=e.target.value;
-  if(['area','total','buildYear','fee','target','floor','totalFloors','houseCount'].includes(f)) v=v===''?'':Number(v);
+  if(['area','total','buildYear','fee','target','floor','totalFloors','houseCount','loanYears'].includes(f)) v=v===''?'':Number(v);
   h[f]=v; save(); updateResult();
 });
 document.addEventListener('change',e=>{
   const f=e.target.dataset.f; if(!f||!curId)return;
   const h=getHouse(curId); if(!h)return;
-  h[f]=e.target.value; save(); updateResult();
+  let v=e.target.value;
+  if(['area','total','buildYear','fee','target','floor','totalFloors','houseCount','loanYears'].includes(f)) v=v===''?'':Number(v);
+  h[f]=v; save(); updateResult();
 });
 
 function tickCheck(k){
@@ -984,9 +1210,12 @@ function vwSettings(){
       <div class="field"><label>夫妻额度上限（万）</label><input type="number" data-s="capCouple" value="${s.capCouple}"></div>
       <div class="field"><label>中介费率（%）</label><input type="number" step="0.1" data-s="agentRate" value="${s.agentRate}"></div>
       <div class="field"><label>维修基金比例（%）</label><input type="number" step="0.1" data-s="fundRate" value="${s.fundRate}"></div>
+      <div class="field"><label>每月公积金入账（元）</label><input type="number" data-s="fundMonthly" value="${nv(s.fundMonthly,0)}" placeholder="个人+单位"></div>
+      <div class="field"><label>公积金账户余额（元）</label><input type="number" data-s="fundBalance" value="${nv(s.fundBalance,0)}"></div>
     </div>
     <p class="hint">契税按芜湖口径自动计算：首套 90㎡ 以下 1%、以上 1.5%；二套 90㎡ 以下 1%、以上 2%。<br>
-    房龄档位：≤10 年首付 20%；11–20 年 40%；21–30 年 50%；超 30 年不予贷款。贷款年限取「30−房龄」与「退休后 5 年−年龄」的较小值。</p>
+    房龄档位：≤10 年首付 20%；11–20 年 40%；21–30 年 50%；超 30 年不予贷款。贷款年限上限取「30−房龄」与「退休后 5 年−年龄」的较小值，可在房源详情里手动调低。<br>
+    每月公积金入账与账户余额用于详情页的还款方案测算：系统在「月供不超过公积金入账」的方案里，挑总利息最低的年限和还款方式。</p>
   </div>
 
   <div class="panel">
@@ -1019,6 +1248,7 @@ document.addEventListener('input',e=>{
   if(k==='couple') s.couple=(e.target.value==='1');
   else s[k]=Number(e.target.value)||0;
   save();
+  if(view==='detail') updateResult();
 });
 document.addEventListener('change',e=>{
   const k=e.target.dataset.s; if(!k)return;
