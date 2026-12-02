@@ -9,7 +9,7 @@
   },
   "plugins": {
     "StatusBar": {
-      "style": "DARK",
+      "style": "LIGHT",
       "backgroundColor": "#1F3D35",
       "overlaysWebView": false
     }
