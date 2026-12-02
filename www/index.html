@@ -267,6 +267,15 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
   background:#FFF7E9;border:1px solid #E6C48C;border-radius:10px;
   padding:11px 14px;margin-bottom:14px;cursor:pointer;font-size:12.5px;color:#7A5A2E;}
 .bkbar b{color:var(--brick);white-space:nowrap;font-weight:600;}
+.upcard{background:var(--soft);border-radius:10px;padding:13px 14px;margin-top:11px;}
+.uphead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:var(--deep);}
+.uphead span{font-size:11.5px;color:var(--mute);white-space:nowrap;}
+.upnotes{font-size:12px;color:var(--mute);line-height:1.75;margin-top:7px;max-height:90px;overflow:hidden;}
+.dlwrap{height:6px;background:#E3DDD0;border-radius:3px;overflow:hidden;margin-top:10px;}
+.dlbar{height:100%;background:var(--green);width:0;transition:width .2s;border-radius:3px;}
+.upcard .btn{width:100%;justify-content:center;}
+.warncard{background:#FFF7E9;border:1px solid #E6C48C;}
+.warncard b{color:#8A5A17;}
 @media print{
   .top,.footbar,nav{display:none !important;}
   body{background:#fff;}
@@ -303,7 +312,7 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const SCHEMA      = 2;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
@@ -635,6 +644,11 @@ function render(){
   else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';}
   else if(view==='backup'){app.innerHTML=vwBackup();fb.style.display='block';
     document.getElementById('footinner').innerHTML=`<button class="btn ghost" onclick="go('settings')">返回设置</button>`;
+    setTimeout(()=>{
+      const last=Number(localStorage.getItem('wh_house_assist_lastcheck')||0);
+      if(upd.state==='idle' && Date.now()-last>6*3600*1000) checkUpdate();
+      else paintVer();
+    },60);
   }
   window.scrollTo(0,0);
 }
@@ -1227,26 +1241,156 @@ function ago(t){
   return Math.floor(s/86400)+' 天前';
 }
 
-/* ---- 版本检查 ---- */
+/* ---------- 版本与升级 ---------- */
+let upd = {state:'idle', latest:'', url:'', size:0, notes:'', pct:0, err:'', tag:''};
+let progHandle = null;
+
+function cmpVer(a, b){
+  const A=String(a).split('.').map(Number), B=String(b).split('.').map(Number);
+  for(let i=0;i<3;i++){
+    const x=A[i]||0, y=B[i]||0;
+    if(x!==y) return x-y;
+  }
+  return 0;
+}
+
+function hasInstaller(){
+  const C=window.Capacitor;
+  return !!(C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.ApkInstaller);
+}
+
 async function checkUpdate(){
-  const box=document.getElementById('verMsg');
-  if(box) box.textContent='正在检查…';
+  upd={state:'checking'};
+  paintVer();
   try{
-    const r=await fetch('https://api.github.com/repos/mzyxzj/house-assistant/releases/latest',{cache:'no-store'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
+    const r=await fetch('https://api.github.com/repos/mzyxzj/house-assistant/releases/latest',
+      {headers:{'Accept':'application/vnd.github+json'}, cache:'no-store'});
+    if(!r.ok) throw new Error('GitHub 返回 '+r.status+(r.status===403?'（请求太频繁，过会儿再试）':''));
     const d=await r.json();
     const latest=String(d.tag_name||'').replace(/^v/,'');
-    if(!latest) throw new Error('no tag');
-    const cmp=(a,b)=>{ const A=a.split('.').map(Number), B=b.split('.').map(Number);
-      for(let i=0;i<3;i++){ if((A[i]||0)!==(B[i]||0)) return (A[i]||0)-(B[i]||0); } return 0; };
-    if(cmp(latest, APP_VERSION)>0){
-      if(box) box.innerHTML='发现新版本 v'+esc(latest)+'，<a href="'+esc(d.html_url)+'" target="_blank" rel="noopener" style="color:var(--brick);font-weight:600;">去下载</a>';
+    if(!latest) throw new Error('读不到版本号');
+    const apk=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
+
+    if(cmpVer(latest, APP_VERSION)<=0){
+      upd={state:'latest', latest:latest};
     }else{
-      if(box) box.textContent='已是最新版本（v'+APP_VERSION+'）';
+      if(!apk) throw new Error('新版本还没上传安装包，稍后再试');
+      upd={state:'found', latest:latest, tag:d.tag_name,
+           url:apk.browser_download_url, size:apk.size,
+           notes:String(d.body||'').replace(/[#*`>]/g,'').trim().slice(0,260)};
     }
   }catch(e){
-    if(box) box.textContent='检查失败，可能网络不通。不影响使用。';
+    upd={state:'error', err:String(e && e.message || e)};
   }
+  paintVer();
+}
+
+async function startUpgrade(){
+  upd.err='';
+  updateLastSeen();
+
+  if(!hasInstaller()){
+    // 网页版没有安装能力，交给浏览器
+    if(upd.url){ window.open(upd.url, '_blank'); }
+    else { window.open('https://github.com/mzyxzj/house-assistant/releases/latest', '_blank'); }
+    return;
+  }
+
+  const C=window.Capacitor;
+  try{
+    const c=await C.Plugins.ApkInstaller.canInstall();
+    if(!c.allowed){ upd.state='noPerm'; paintVer(); return; }
+  }catch(e){}
+
+  upd.state='downloading'; upd.pct=0;
+  paintVer();
+
+  try{
+    progHandle=await C.Plugins.ApkInstaller.addListener('downloadProgress', e=>{
+      upd.pct=(e && typeof e.percent==='number')?e.percent:0;
+      paintVer(true);
+    });
+
+    await C.Plugins.ApkInstaller.downloadAndInstall({url:upd.url});
+    upd.state='installing';
+  }catch(e){
+    const msg=String(e && (e.message||e) || '');
+    if(msg.indexOf('NEED_INSTALL_PERMISSION')>=0){ upd.state='noPerm'; }
+    else { upd.state='error'; upd.err=msg.replace(/^Error:\s*/,''); }
+  }finally{
+    if(progHandle){ try{ progHandle.remove(); }catch(_){} progHandle=null; }
+  }
+  paintVer();
+}
+
+async function openPermSettings(){
+  const C=window.Capacitor;
+  if(C && C.Plugins && C.Plugins.ApkInstaller){
+    try{ await C.Plugins.ApkInstaller.openInstallSettings(); }catch(e){}
+  }
+}
+
+function updateLastSeen(){
+  try{ localStorage.setItem('wh_house_assist_lastcheck', String(Date.now())); }catch(e){}
+}
+
+function paintVer(onlyProgress){
+  const box=document.getElementById('verBox');
+  if(!box) return;
+
+  if(onlyProgress && upd.state==='downloading'){
+    const bar=document.getElementById('dlBar'), pct=document.getElementById('dlPct');
+    if(bar) bar.style.width=upd.pct+'%';
+    if(pct) pct.textContent=upd.pct+'%';
+    return;
+  }
+
+  const s=upd.state;
+  let html='';
+
+  if(s==='checking'){
+    html='<p class="hint" style="margin:10px 0 0;">正在连接 GitHub 查询最新版本…</p>';
+  }
+  else if(s==='latest'){
+    html='<p class="hint" style="margin:10px 0 0;color:var(--green);">已是最新版本 v'+esc(APP_VERSION)+'，不用更新。</p>';
+  }
+  else if(s==='found'){
+    const mb=upd.size? (upd.size/1048576).toFixed(1)+' MB' : '';
+    html=`<div class="upcard">
+      <div class="uphead"><b>发现新版本 v${esc(upd.latest)}</b><span>${mb}</span></div>
+      ${upd.notes? '<div class="upnotes">'+esc(upd.notes).replace(/\n+/g,'<br>')+'</div>' : ''}
+      <button class="btn" style="margin-top:12px;" onclick="startUpgrade()">立即升级</button>
+      <p class="hint" style="margin:9px 0 0;">下载后系统会弹出安装确认，点「更新」即可覆盖安装，数据不会丢。</p>
+    </div>`;
+  }
+  else if(s==='downloading'){
+    html=`<div class="upcard">
+      <div class="uphead"><b>正在下载 v${esc(upd.latest)}</b><span id="dlPct">${upd.pct}%</span></div>
+      <div class="dlwrap"><div class="dlbar" id="dlBar" style="width:${upd.pct}%"></div></div>
+      <p class="hint" style="margin:8px 0 0;">请保持网络畅通，下载完会自动弹出安装界面。</p>
+    </div>`;
+  }
+  else if(s==='installing'){
+    html='<div class="upcard"><b>安装包已交给系统</b><p class="hint" style="margin:6px 0 0;">在弹出的安装界面点「更新」。如果没看到弹窗，从后台切回来再试一次。</p></div>';
+  }
+  else if(s==='noPerm'){
+    html=`<div class="upcard warncard">
+      <b>需要先允许一次「安装应用」</b>
+      <p class="hint" style="margin:6px 0 10px;">安卓要求手动授权，只需开一次，之后升级就不用再设了。</p>
+      <button class="btn" onclick="openPermSettings()">去开启权限</button>
+      <button class="btn ghost" style="margin-top:8px;" onclick="startUpgrade()">我已开启，继续</button>
+    </div>`;
+  }
+  else if(s==='error'){
+    html='<p class="hint" style="margin:10px 0 0;color:var(--brick);">'+esc(upd.err||'检查失败')+
+         '<br><span style="color:var(--mute);">不影响使用。也可以直接去 Releases 页手动下载。</span></p>';
+  }
+  else{
+    const last=Number(localStorage.getItem('wh_house_assist_lastcheck')||0);
+    html='<p class="hint" style="margin:10px 0 0;">升级安装不会覆盖你的数据，存档会按新格式自动迁移。'+
+      (last? '<br>上次检查：'+ago(last) : '')+'</p>';
+  }
+  box.innerHTML=html;
 }
 
 /* ---- 备份页 ---- */
@@ -1336,12 +1480,12 @@ function vwBackup(){
   </div>
 
   <div class="panel">
-    <h3>版本</h3>
+    <h3>版本与升级</h3>
     <div class="verline">
       <span>当前版本 <b>v${APP_VERSION}</b></span>
       <button class="mini" onclick="checkUpdate()">检查更新</button>
     </div>
-    <p class="hint" id="verMsg" style="margin:8px 0 0;">升级安装不会覆盖你的数据，存档会按新格式自动迁移。</p>
+    <div id="verBox"></div>
   </div>
 
   <div class="panel">
