@@ -241,6 +241,32 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
   .field input,.field select,.field textarea{font-size:16px;}
   .grid{grid-template-columns:1fr;}
 }
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+.stat4>div{background:var(--soft);border-radius:9px;padding:11px 8px;text-align:center;}
+.stat4 b{display:block;font-size:18px;color:var(--deep);font-variant-numeric:tabular-nums;letter-spacing:-.3px;}
+.stat4 span{font-size:11px;color:var(--mute);}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;}
+.btnrow .btn{width:auto;flex:1 1 auto;min-width:130px;}
+.btnrow .btn.half{flex:1 1 calc(50% - 5px);min-width:0;padding-left:8px;padding-right:8px;font-size:13px;}
+.btnrow .btn.wide{flex:1 1 100%;min-width:0;}
+.snap{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);}
+.snap:last-child{border-bottom:none;padding-bottom:0;}
+.snap b{font-size:13.5px;color:var(--deep);font-weight:600;margin-right:9px;}
+.snap span{font-size:12px;color:var(--mute);}
+.mini{font-size:12px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--deep);cursor:pointer;font-family:inherit;}
+.mini:active{background:var(--soft);}
+.verline{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#3C4A44;}
+.pend{background:#FFF7E9;border:1px solid #E6C48C;border-radius:12px;padding:14px 15px;margin-bottom:14px;}
+.pend-t{font-weight:600;color:#8A5A17;font-size:14px;margin-bottom:6px;word-break:break-all;}
+.pend-s{font-size:12.5px;color:#7A5A2E;line-height:1.75;margin-bottom:12px;}
+.pend-b{display:flex;gap:8px;flex-wrap:wrap;}
+.pend-b .btn{width:auto;font-size:12.5px;padding:8px 13px;}
+@media(max-width:640px){.stat4{grid-template-columns:repeat(2,1fr);}}
+.bkbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:#FFF7E9;border:1px solid #E6C48C;border-radius:10px;
+  padding:11px 14px;margin-bottom:14px;cursor:pointer;font-size:12.5px;color:#7A5A2E;}
+.bkbar b{color:var(--brick);white-space:nowrap;font-weight:600;}
 @media print{
   .top,.footbar,nav{display:none !important;}
   body{background:#fff;}
@@ -273,7 +299,17 @@ table.cmp tr:last-child td,table.cmp tr:last-child th{border-bottom:none;}
 
 <script>
 /* ========== 基础 ========== */
-const LS='wh_house_assist_v1';
+/* ---- 版本 ----
+   APP_VERSION：应用版本，每次发版改这里
+   SCHEMA：数据格式版本，只有数据结构变了才 +1
+   两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
+const APP_VERSION = '1.1.0';
+const SCHEMA      = 2;
+
+const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
+const LS_SNAP = 'wh_house_assist_snap'; // 自动快照（最近 3 份）
+const LS_PRE  = 'wh_house_assist_pre';  // 升级前留档
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nv=(v,d=0)=>{const n=parseFloat(v);return isNaN(n)?d:n;};
 const wan=n=>(n/10000).toFixed(1);
@@ -282,23 +318,143 @@ const money=n=>n>=10000?wan(n)+' 万':Math.round(n).toLocaleString('zh-CN')+' �
 const STATUS=['待看','已看','在谈','已定','放弃'];
 
 /* ========== 状态 ========== */
+function defSettings(){
+  return {age:32,retire:60,rate:2.6,couple:false,capSingle:70,capCouple:90,
+          deedRate:1.5,agentRate:2,fundRate:2};
+}
 function defState(){
   return {
-    settings:{age:32,retire:60,rate:2.6,couple:false,capSingle:70,capCouple:90,
-              deedRate:1.5,agentRate:2,fundRate:2},
+    schema:SCHEMA, appVersion:APP_VERSION,
+    createdAt:Date.now(), savedAt:0,
+    settings:defSettings(),
     houses:[],
     guide:{}
   };
 }
-let S=load();
-function load(){
-  try{
-    const raw=localStorage.getItem(LS);
-    if(raw){const d=JSON.parse(raw);if(d&&d.houses)return Object.assign(defState(),d);}
-  }catch(e){}
-  return defState();
+
+/* 把任意来源的房源对象补齐成当前结构：老版本缺字段也不会崩 */
+function normalizeHouse(h){
+  const base={id:'',community:'',area:'',total:'',layout:'',floor:'',totalFloors:'',
+    orient:'',buildYear:'',fee:'',status:'待看',houseCount:1,listingDate:'',agent:'',
+    notes:'',target:'',checks:{},offers:[],createdAt:0,updatedAt:0};
+  const o=Object.assign(base,h||{});
+  if(!o.id) o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(!o.checks||typeof o.checks!=='object') o.checks={};
+  if(!Array.isArray(o.offers)) o.offers=[];
+  if(!STATUS.includes(o.status)) o.status='待看';
+  if(!o.createdAt) o.createdAt=Date.now();
+  if(!o.updatedAt) o.updatedAt=o.createdAt;
+  return o;
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){alert('保存失败，可能是浏览器限制了本地存储');}}
+
+/* 迁移链：老版本 → 当前结构。加新版本时往 steps 里加一个函数即可 */
+function migrate(d){
+  const from=Number(d && d.schema)||0;
+  let cur=Object.assign({}, d||{});
+
+  const steps={
+    1: st=>{                                   // 1.0.x 无 schema
+      st.houses=(st.houses||[]).map(normalizeHouse);
+      return st;
+    },
+    2: st=>{                                   // 1.1.0：参数可扩展，房源补时间戳
+      st.settings=Object.assign(defSettings(), st.settings||{});
+      st.houses=(st.houses||[]).map(normalizeHouse);
+      st.guide=(st.guide&&typeof st.guide==='object')?st.guide:{};
+      return st;
+    }
+  };
+
+  for(let v=from+1; v<=SCHEMA; v++){ if(steps[v]) cur=steps[v](cur); }
+  cur.schema=SCHEMA;
+  return cur;
+}
+
+/* ---- 自动快照：滚动保留最近 3 份，防止误操作或数据损坏 ---- */
+let _snapAt=0;
+function writeSnapshot(body){
+  try{
+    if(!body || !Array.isArray(body.houses) || !body.houses.length) return; // 空数据不留快照
+    const arr=JSON.parse(localStorage.getItem(LS_SNAP)||'[]');
+    arr.push({t:Date.now(), data:JSON.stringify(body)});
+    while(arr.length>3) arr.shift();
+    localStorage.setItem(LS_SNAP, JSON.stringify(arr));
+  }catch(e){}
+}
+function readSnapshots(){
+  try{
+    const arr=JSON.parse(localStorage.getItem(LS_SNAP)||'[]');
+    return Array.isArray(arr)?arr:[];
+  }catch(e){ return []; }
+}
+function recoverFromSnapshots(){
+  const arr=readSnapshots();
+  for(let k=arr.length-1;k>=0;k--){
+    try{
+      const d=JSON.parse(arr[k].data);
+      if(d && Array.isArray(d.houses)) return d;
+    }catch(e){}
+  }
+  try{
+    const pre=localStorage.getItem(LS_PRE);
+    if(pre){ const d=JSON.parse(pre); if(d && Array.isArray(d.houses)) return d; }
+  }catch(e){}
+  return null;
+}
+
+function load(){
+  let raw=null, d=null, source='new';
+  try{ raw=localStorage.getItem(LS); }catch(e){}
+  if(raw){ try{ d=JSON.parse(raw); if(d && Array.isArray(d.houses)) source='main'; else d=null; }catch(e){ d=null; } }
+
+  if(!d || !Array.isArray(d.houses)){
+    // 主存档损坏或读不出来：先用快照救，不清空
+    const rec=recoverFromSnapshots();
+    if(rec){ d=rec; source='snap'; }
+  }
+  if(!d){ d=defState(); source='new'; }
+
+  const oldVer = d.appVersion || '0';
+  d = migrate(d);
+  d.appVersion = APP_VERSION;
+
+  // 版本变了才留档，避免每次启动都写一遍
+  if(source==='main' && oldVer && oldVer!==APP_VERSION){
+    try{ localStorage.setItem(LS_PRE, raw); }catch(e){}
+  }
+  Object.defineProperty(d,'_meta',{
+    value:{from:oldVer, to:APP_VERSION, source:source,
+           upgraded: !!(oldVer && oldVer!==APP_VERSION), damaged: source==='snap'},
+    enumerable:false, configurable:true
+  });
+  return d;
+}
+
+let S=load();
+
+// 首次运行先留一份基线快照，后面再怎么改都能退回来
+(function(){
+  try{
+    if(!readSnapshots().length && (S.houses||[]).length){
+      const b=Object.assign({},S); writeSnapshot(b);
+    }
+  }catch(e){}
+})();
+
+let _saveFailWarned=false;
+function save(){
+  try{
+    const body=Object.assign({}, S);
+    body.savedAt=Date.now(); body.schema=SCHEMA; body.appVersion=APP_VERSION;
+    localStorage.setItem(LS, JSON.stringify(body));
+
+    const now=Date.now();
+    if(now-_snapAt>120000){ _snapAt=now; writeSnapshot(body); }  // 最多 2 分钟一份
+  }catch(e){
+    if(!_saveFailWarned){ _saveFailWarned=true;
+      alert('保存失败：本地存储可能已满。请到「设置 → 备份」先导出，再清理旧记录。'); }
+  }
+}
 function uid(){return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function getHouse(id){return S.houses.find(h=>h.id===id);}
 
@@ -477,6 +633,9 @@ function render(){
   else if(view==='compare'){app.innerHTML=vwCompare();fb.style.display='none';}
   else if(view==='guide'){app.innerHTML=vwGuide();fb.style.display='none';}
   else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';}
+  else if(view==='backup'){app.innerHTML=vwBackup();fb.style.display='block';
+    document.getElementById('footinner').innerHTML=`<button class="btn ghost" onclick="go('settings')">返回设置</button>`;
+  }
   window.scrollTo(0,0);
 }
 function go(v){view=v;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));render();}
@@ -511,8 +670,16 @@ function vwList(){
       </div>
     </div>`;
   }).join('');
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-      <div style="font-size:12.5px;color:var(--mute);">共 ${S.houses.length} 套 · 数据保存在本机浏览器，记得定期导出备份</div>
+
+  const needBk = !S.lastBackupAt || (Date.now()-S.lastBackupAt > 7*864e5);
+  const bkBar = needBk ? `<div class="bkbar" onclick="go('backup')">
+      <span>${S.lastBackupAt? '上次导出是 '+ago(S.lastBackupAt)+'，' : '还没导出过备份，'}换手机、重装就找不回来了</span>
+      <b>去备份 ›</b>
+    </div>` : '';
+
+  return `${bkBar}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12.5px;color:var(--mute);">共 ${S.houses.length} 套 · 数据存在本机，不上传</div>
       <button class="btn sm" onclick="newHouse()">+ 新增房源</button>
     </div>
     <div class="grid">${cards}</div>`;
@@ -809,14 +976,19 @@ function vwSettings(){
   </div>
 
   <div class="panel">
-    <h3>数据备份</h3>
-    <p style="font-size:13px;color:var(--mute);margin:0 0 14px;">数据只存在这台设备的浏览器里。换手机、清缓存都会丢，建议每录入几套就导出一次。</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn" onclick="exportData()">导出备份（JSON）</button>
-      <button class="btn ghost" onclick="document.getElementById('imp').click()">导入备份</button>
-      <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
-      <button class="btn danger" onclick="clearAll()">清空全部数据</button>
+    <h3>数据与备份</h3>
+    <p style="font-size:13px;line-height:1.8;color:var(--mute);margin:0 0 12px;">
+      全部存在本机。换手机、重装、清缓存之前，先导出一次，发到新手机上导入。
+    </p>
+    <div class="stat4" style="margin-bottom:14px;">
+      <div><b>${S.houses.length}</b><span>套房源</span></div>
+      <div><b>${ago(S.lastBackupAt)}</b><span>上次导出</span></div>
     </div>
+    <div class="btnrow">
+      <button class="btn" onclick="go('backup')">备份与恢复</button>
+      <button class="btn ghost" onclick="exportJSON()">快速导出</button>
+    </div>
+    <p class="hint" style="margin:12px 0 0;">版本 ${APP_VERSION} · 数据格式 v${SCHEMA}</p>
   </div>
 
   <div class="panel">
@@ -839,30 +1011,353 @@ document.addEventListener('change',e=>{
   if(k==='couple'){S.settings.couple=(e.target.value==='1');save();render();}
 });
 
-function exportData(){
-  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='房源记录_'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
+/* ---------- 备份与恢复 ---------- */
+let pendingImport = null;   // 已解析、等待用户选择合并或覆盖
+
+function isNativeShell(){
+  const C = window.Capacitor;
+  return !!(C && C.isNativePlatform && C.isNativePlatform());
 }
+
+/* 统一出口：安卓走「存文件 + 系统分享」，网页走浏览器下载。
+   分享面板可直接选微信、QQ、蓝牙、文件传输助手，发给另一台手机。 */
+async function deliverFile(filename, text, mime){
+  const C = window.Capacitor;
+
+  if (isNativeShell() && C.Plugins && C.Plugins.Filesystem) {
+    try {
+      const w = await C.Plugins.Filesystem.writeFile({
+        path: filename, data: text, directory: 'CACHE', encoding: 'utf8'
+      });
+      if (C.Plugins.Share) {
+        try {
+          await C.Plugins.Share.share({
+            title: filename,
+            dialogTitle: '发送备份到另一台手机',
+            files: [w.uri]
+          });
+          return {ok:true, via:'share'};
+        } catch (e) {
+          // 用户取消分享不算失败
+          if (String(e && e.message).toLowerCase().includes('cancel')) return {ok:true, via:'cancel'};
+        }
+      }
+      return {ok:true, via:'saved', uri:w.uri};
+    } catch (e) {
+      console.warn('原生导出失败，回退', e);
+    }
+  }
+
+  try {
+    const blob = new Blob([text], {type:mime});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+    return {ok:true, via:'download'};
+  } catch (e) {
+    return {ok:false, error:e};
+  }
+}
+
+function stamp(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+}
+
+function exportPayload(){
+  const body=Object.assign({}, S);
+  return {
+    app:'house-assistant',
+    kind:'backup',
+    appVersion:APP_VERSION,
+    schema:SCHEMA,
+    exportedAt:new Date().toISOString(),
+    counts:{houses:(S.houses||[]).length,
+            offers:(S.houses||[]).reduce((a,h)=>a+((h.offers||[]).length),0)},
+    data:body
+  };
+}
+
+async function exportJSON(){
+  const payload=exportPayload();
+  const name='房源备份-'+stamp()+'.json';
+  const r=await deliverFile(name, JSON.stringify(payload,null,2), 'application/json');
+  if(!r.ok){ alert('导出失败，可改用「复制成文字」再粘贴保存'); return; }
+  S.lastBackupAt=Date.now(); save(); render();
+  if(r.via==='saved') alert('已保存到应用缓存目录：\n'+r.uri+'\n\n如需转到别的手机，请改用系统分享或用文件管理器取出。');
+}
+
+function toCSV(){
+  const head=['小区','面积(㎡)','总价(元)','单价(元/㎡)','户型','楼层','朝向','建成年份','房龄',
+              '状态','心理价','首付比例','首付金额','可贷年限','月供','中介','备注'];
+  const rows=S.houses.map(h=>{
+    const c=calc(h);
+    return [h.community||'', h.area||'', h.total||'',
+      (nv(h.area)>0? Math.round(nv(h.total)/nv(h.area)) : ''),
+      h.layout||'', (h.floor? h.floor+'/'+(h.totalFloors||''):''), h.orient||'',
+      h.buildYear||'', c.age, h.status||'', h.target||'',
+      c.d.r===null? '不可贷' : Math.round(c.d.r*100)+'%',
+      Math.round(c.downPay), c.years, Math.round(c.monthly),
+      h.agent||'', (h.notes||'').replace(/\s+/g,' ')
+    ].map(v=>{
+      const t=String(v??'');
+      return /[",\n]/.test(t) ? '"'+t.replace(/"/g,'""')+'"' : t;
+    }).join(',');
+  });
+  return '\ufeff'+head.join(',')+'\n'+rows.join('\n');
+}
+
+async function exportCSV(){
+  const name='房源清单-'+stamp()+'.csv';
+  const r=await deliverFile(name, toCSV(), 'text/csv');
+  if(!r.ok) alert('导出失败');
+}
+
+async function copyBackupText(){
+  const text=JSON.stringify(exportPayload(),null,2);
+  const C=window.Capacitor;
+  if(isNativeShell() && C.Plugins && C.Plugins.Clipboard){
+    try{ await C.Plugins.Clipboard.write({string:text}); 
+      alert('已复制 '+Math.round(text.length/1024)+' KB 到剪贴板，可直接粘到微信或备忘录。'); return; }
+    catch(e){}
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    alert('已复制到剪贴板');
+  }catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); alert('已复制到剪贴板'); }
+    catch(_){ alert('复制失败，请改用「导出备份文件」'); }
+    ta.remove();
+  }
+}
+
+/* ---- 导入 ---- */
+function pickImport(){ document.getElementById('imp').click(); }
+
 function importData(el){
-  const f=el.files[0]; if(!f)return;
+  const f=el.files && el.files[0];
+  el.value='';
+  if(!f) return;
   const r=new FileReader();
   r.onload=()=>{
-    try{
-      const d=JSON.parse(r.result);
-      if(!d.houses) throw 0;
-      if(!confirm('导入将覆盖当前所有数据，确认？'))return;
-      S=Object.assign(defState(),d);save();go('list');
-    }catch(e){alert('文件格式不对，请选择本工具导出的 JSON');}
+    let parsed=null;
+    try{ parsed=JSON.parse(r.result); }catch(e){
+      alert('这个文件不是有效的备份文件（JSON 解析失败）。'); return;
+    }
+    let data=null, meta={};
+    if(parsed && parsed.kind==='backup' && parsed.data){ data=parsed.data; meta=parsed; }
+    else if(parsed && Array.isArray(parsed.houses)){ data=parsed; meta={appVersion:parsed.appVersion||'旧版', schema:parsed.schema||0}; }
+    else { alert('文件里没有房源数据，可能选错了文件。'); return; }
+
+    data=migrate(data);
+    if(!Array.isArray(data.houses)){ alert('备份内容损坏，无法导入。'); return; }
+
+    pendingImport={data:data, meta:meta, fileName:f.name};
+    render();
+    window.scrollTo(0,0);
   };
   r.readAsText(f);
 }
+
+function applyImport(mode){
+  if(!pendingImport) return;
+  const inc=pendingImport.data;
+  if(mode==='replace'){
+    S.houses=inc.houses.map(normalizeHouse);
+    S.settings=Object.assign(defSettings(), inc.settings||{});
+    S.guide=inc.guide||{};
+  }else{
+    const map=new Map(S.houses.map(h=>[h.id,h]));
+    let added=0, updated=0;
+    inc.houses.forEach(h=>{
+      const o=map.get(h.id);
+      if(!o){ map.set(h.id, normalizeHouse(h)); added++; }
+      else if((h.updatedAt||0) > (o.updatedAt||0)){ map.set(h.id, normalizeHouse(h)); updated++; }
+    });
+    S.houses=[...map.values()];
+    S.guide=Object.assign({}, S.guide||{}, inc.guide||{});
+    pendingImport.stats={added:added, updated:updated};
+  }
+  save();
+  const st=pendingImport.stats;
+  pendingImport=null;
+  go('list');
+  alert(mode==='replace' ? '已用备份覆盖当前数据。'
+        : ('合并完成：新增 '+(st?st.added:0)+' 套，更新 '+(st?st.updated:0)+' 套。'));
+}
+
+function cancelImport(){ pendingImport=null; render(); }
+
+function restoreSnapshot(idx){
+  const arr=readSnapshots();
+  const item=arr[idx];
+  if(!item) return;
+  let cnt=0; try{ cnt=(JSON.parse(item.data).houses||[]).length; }catch(e){}
+  const warn = (cnt===0 && (S.houses||[]).length>0)
+    ? '⚠ 这份快照是空的（0 套房源），恢复会清掉现在的 '+S.houses.length+' 套。\n确定要恢复吗？'
+    : '用 '+fmtTime(item.t)+' 的快照（'+cnt+' 套房源）覆盖当前数据？\n当前数据会先自动存一份快照。';
+  if(!confirm(warn)) return;
+  // 覆盖前把当前状态存一份，防止恢复错了
+  const cur=Object.assign({},S); delete cur._meta;
+  writeSnapshot(cur);
+  try{
+    const d=migrate(JSON.parse(item.data));
+    S.houses=d.houses||[]; S.settings=Object.assign(defSettings(),d.settings||{});
+    S.guide=d.guide||{};
+    save(); go('list');
+    alert('已恢复到 '+fmtTime(item.t));
+  }catch(e){ alert('这份快照已损坏，无法恢复。'); }
+}
+
+function fmtTime(t){
+  const d=new Date(t), p=n=>String(n).padStart(2,'0');
+  return (d.getMonth()+1)+'月'+d.getDate()+'日 '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function ago(t){
+  if(!t) return '从未';
+  const s=(Date.now()-t)/1000;
+  if(s<60) return '刚刚';
+  if(s<3600) return Math.floor(s/60)+' 分钟前';
+  if(s<86400) return Math.floor(s/3600)+' 小时前';
+  return Math.floor(s/86400)+' 天前';
+}
+
+/* ---- 版本检查 ---- */
+async function checkUpdate(){
+  const box=document.getElementById('verMsg');
+  if(box) box.textContent='正在检查…';
+  try{
+    const r=await fetch('https://api.github.com/repos/mzyxzj/house-assistant/releases/latest',{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const latest=String(d.tag_name||'').replace(/^v/,'');
+    if(!latest) throw new Error('no tag');
+    const cmp=(a,b)=>{ const A=a.split('.').map(Number), B=b.split('.').map(Number);
+      for(let i=0;i<3;i++){ if((A[i]||0)!==(B[i]||0)) return (A[i]||0)-(B[i]||0); } return 0; };
+    if(cmp(latest, APP_VERSION)>0){
+      if(box) box.innerHTML='发现新版本 v'+esc(latest)+'，<a href="'+esc(d.html_url)+'" target="_blank" rel="noopener" style="color:var(--brick);font-weight:600;">去下载</a>';
+    }else{
+      if(box) box.textContent='已是最新版本（v'+APP_VERSION+'）';
+    }
+  }catch(e){
+    if(box) box.textContent='检查失败，可能网络不通。不影响使用。';
+  }
+}
+
+/* ---- 备份页 ---- */
+function vwBackup(){
+  const houses=S.houses||[];
+  const offers=houses.reduce((a,h)=>a+((h.offers||[]).length),0);
+  const checks=houses.reduce((a,h)=>a+Object.keys(h.checks||{}).length,0);
+  const snaps=readSnapshots();
+
+  const snapHtml = snaps.length ? snaps.slice().reverse().map((it,i)=>{
+    let cnt=0;
+    try{ cnt=(JSON.parse(it.data).houses||[]).length; }catch(e){}
+    return `<div class="snap">
+      <div><b>${fmtTime(it.t)}</b><span>${cnt} 套房源</span></div>
+      <button class="mini" onclick="restoreSnapshot(${snaps.length-1-i})">恢复</button>
+    </div>`;
+  }).join('') : `<p class="hint" style="margin:0;">还没有快照。改动数据几分钟后会自动生成。</p>`;
+
+  const pendHtml = pendingImport ? `
+    <div class="pend">
+      <div class="pend-t">待导入：${esc(pendingImport.fileName)}</div>
+      <div class="pend-s">
+        来源版本 ${esc(pendingImport.meta.appVersion||'未知')} · 数据格式 v${esc(pendingImport.meta.schema??'?')}
+        ${pendingImport.meta.exportedAt? ' · 导出于 '+esc(String(pendingImport.meta.exportedAt).slice(0,10)) : ''}
+        <br>文件里共 <b>${pendingImport.data.houses.length}</b> 套房源
+      </div>
+      <div class="pend-b">
+        <button class="btn" onclick="applyImport('merge')">合并</button>
+        <button class="btn ghost" onclick="applyImport('replace')">覆盖</button>
+        <button class="btn ghost" onclick="cancelImport()">取消</button>
+      </div>
+    </div>` : '';
+
+  return `
+  <div class="panel">
+    <h3>这台手机上的数据</h3>
+    <div class="stat4">
+      <div><b>${houses.length}</b><span>套房源</span></div>
+      <div><b>${offers}</b><span>条议价记录</span></div>
+      <div><b>${checks}</b><span>项核验</span></div>
+      <div><b>${ago(S.lastBackupAt)}</b><span>上次导出</span></div>
+    </div>
+    <p class="hint" style="margin:12px 0 0;">
+      版本 ${APP_VERSION} · 数据格式 v${SCHEMA} · 全部存在本机，不上传任何服务器。
+      ${S._meta && S._meta.upgraded? '<br><span style="color:var(--brick);">检测到旧版数据，已自动迁移到新格式，原数据另存了一份。</span>':''}
+      ${S._meta && S._meta.damaged? '<br><span style="color:var(--brick);">主存档读取异常，已用自动快照恢复。</span>':''}
+    </p>
+  </div>
+
+  ${pendHtml}
+
+  <div class="panel">
+    <h3>导出，发给另一台手机</h3>
+    <p style="font-size:13px;line-height:1.85;color:#3C4A44;margin:0 0 14px;">
+      点「导出备份文件」后会弹出系统分享面板，选<b>微信 / 文件传输助手 / 蓝牙 / QQ</b> 发给另一台手机。
+      在那台手机上装同一个 App，进这一页选「从文件导入」，挑这个文件就行。<br>
+      换新手机、重装、清缓存之前，都先做这一步。
+    </p>
+    <div class="btnrow">
+      <button class="btn half" onclick="exportJSON()">导出备份 .json</button>
+      <button class="btn half ghost" onclick="exportCSV()">导出表格 .csv</button>
+      <button class="btn wide ghost" onclick="copyBackupText()">复制成文字，粘到微信</button>
+    </div>
+    <p class="hint" style="margin:12px 0 0;">
+      .json 是完整备份，另一台手机导入后连核验记录、议价过程都在。<br>
+      .csv 只是给电脑 Excel 看的一览表，<b>不能用来恢复数据</b>。
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>从文件导入</h3>
+    <p style="font-size:13px;color:var(--mute);margin:0 0 12px;">
+      支持本工具导出的 .json 备份，也兼容较早版本导出的文件，会自动升级到当前格式。
+    </p>
+    <div class="btnrow">
+      <button class="btn" onclick="pickImport()">选择备份文件</button>
+      <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>自动快照</h3>
+    <p style="font-size:13px;color:var(--mute);margin:0 0 12px;">
+      应用每隔几分钟自动留一份，最多保留 3 份。误删、误改、数据异常时可以用它回退。
+    </p>
+    ${snapHtml}
+  </div>
+
+  <div class="panel">
+    <h3>版本</h3>
+    <div class="verline">
+      <span>当前版本 <b>v${APP_VERSION}</b></span>
+      <button class="mini" onclick="checkUpdate()">检查更新</button>
+    </div>
+    <p class="hint" id="verMsg" style="margin:8px 0 0;">升级安装不会覆盖你的数据，存档会按新格式自动迁移。</p>
+  </div>
+
+  <div class="panel">
+    <h3>危险操作</h3>
+    <div class="btnrow">
+      <button class="btn danger" onclick="clearAll()">清空全部数据</button>
+    </div>
+    <p class="hint" style="margin:10px 0 0;">清空前会先自动存一份快照，但仍建议先导出。</p>
+  </div>`;
+}
+
 function clearAll(){
   if(!confirm('将删除全部房源与记录，不可恢复。确认？'))return;
   if(!confirm('再确认一次：真的要清空吗？'))return;
-  S=defState();save();go('list');
+  const cur=Object.assign({},S); delete cur._meta; writeSnapshot(cur);
+  S=defState(); save(); go('list');
 }
 
 /* ========== 启动 ========== */
