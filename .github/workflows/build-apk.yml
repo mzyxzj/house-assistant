@@ -3,6 +3,12 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'www/**'
+      - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-apk.yml'
     tags: [ 'v*' ]
   workflow_dispatch:
 
