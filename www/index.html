@@ -307,8 +307,9 @@ table.plantb tbody tr:active td{background:var(--soft);}
 .seg{display:flex;background:var(--soft);border-radius:9px;padding:3px;gap:3px;margin-bottom:16px;}
 .seg button{flex:1;padding:8px 6px;font-size:12.5px;border-radius:7px;color:var(--mute);font-weight:600;}
 .seg button.on{background:#fff;color:var(--deep);box-shadow:0 1px 3px rgba(31,61,53,.13);}
-.fq{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #F2EEE5;align-items:flex-start;}
+.fq{display:block;padding:13px 0;border-bottom:1px solid #F2EEE5;}
 .fq:last-child{border-bottom:none;}
+.fq .qline{display:flex;gap:9px;align-items:flex-start;}
 .fq .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);
   font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:1px;}
 .fq.done .no{background:var(--green);color:#fff;}
@@ -326,6 +327,7 @@ table.plantb tbody tr:active td{background:var(--soft);}
 .fd.done .q{color:var(--mute);}
 .fd .kv{font-size:11.8px;color:#45544D;line-height:1.7;margin-top:5px;}
 .fd .kv i{font-style:normal;color:var(--mute);}
+.fd .failtx{color:var(--brick);}
 .who{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap;margin-top:6px;}
 .who.agent{background:#E6F1EB;color:var(--green);}
 .who.with{background:#FAF0DC;color:var(--amber);}
@@ -335,6 +337,48 @@ table.plantb tbody tr:active td{background:var(--soft);}
 .fwelg .who{margin-top:1px;flex:none;}
 .fwelg .tx{font-size:12px;color:var(--mute);line-height:1.65;}
 .fwelg .tx b{color:var(--deep);}
+
+/* 现场：目的看板与三档作答 */
+.gboard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 14px;margin-bottom:12px;}
+.grow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F2EEE5;cursor:pointer;}
+.grow:last-child{border-bottom:none;}
+.gnum{flex:none;width:21px;height:21px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.gmid{flex:1;min-width:0;}
+.gmid b{display:block;font-size:12.8px;color:var(--deep);}
+.gmid i{display:block;font-style:normal;font-size:10.8px;color:var(--mute);margin-top:2px;line-height:1.5;}
+.grt{flex:none;font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;}
+.grt.good{color:var(--green);}
+.grt.warn{color:var(--brick);}
+.gblock{margin-top:20px;}
+.ghead{display:flex;gap:9px;align-items:center;padding-bottom:7px;border-bottom:1px dashed var(--line);}
+.ghead .gmid b{font-size:13px;letter-spacing:.4px;}
+.gcnt{font-size:11px;color:var(--mute);flex:none;}
+.whyline{margin-top:5px;font-size:11.5px;color:var(--mute);line-height:1.65;}
+.whyline b{color:var(--deep);font-weight:600;margin-right:5px;}
+.worth{display:inline-block;margin-left:6px;font-size:10.5px;color:var(--brick);background:#FBEDE8;
+  padding:1px 6px;border-radius:999px;white-space:nowrap;}
+.opts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.opt{flex:1 1 30%;min-width:86px;font-size:11.2px;line-height:1.45;padding:6px 8px;border:1px solid var(--line);
+  border-radius:7px;background:#fff;color:#4A5852;text-align:left;}
+.opt.sel.g{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.sel.m{background:var(--amber);border-color:var(--amber);color:#fff;}
+.opt.sel.b{background:var(--brick);border-color:var(--brick);color:#fff;}
+.actbox{margin-top:7px;font-size:11.5px;line-height:1.65;padding:6px 9px;border-left:2px solid var(--deep);
+  background:var(--soft);border-radius:0 6px 6px 0;color:#3C4A43;}
+.actbox.b{border-color:var(--brick);background:#FBEDE8;}
+.actbox.m{border-color:var(--amber);background:#FAF0DC;}
+.actbox.g{border-color:var(--green);background:#EAF3EE;}
+.fdrow{display:flex;gap:9px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.fdrow .who{margin-top:0;}
+.fdrow .opts{margin-top:0;flex:1;}
+.gtag{float:right;font-size:10px;color:var(--mute);background:var(--soft);padding:1px 6px;border-radius:999px;letter-spacing:0;}
+.gsub{font-size:10.5px;color:var(--mute);margin-left:6px;letter-spacing:0;}
+.vcard{background:linear-gradient(140deg,#1F3D35,#2C5548);color:#fff;border-radius:14px;padding:15px 16px 13px;}
+.vrow{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.13);}
+.vrow i{display:block;font-style:normal;opacity:.6;font-size:10.5px;letter-spacing:.6px;margin-bottom:2px;}
+.vrow div{font-size:12.4px;line-height:1.6;font-variant-numeric:tabular-nums;}
+.vfoot{margin-top:10px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.28);font-size:12.5px;line-height:1.7;}
 
 
 /* 算账：现金构成 */
@@ -500,8 +544,8 @@ table.plantb tbody tr:active td{background:var(--soft);}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.7.0';
-const SCHEMA      = 6;
+const APP_VERSION = '1.8.0';
+const SCHEMA      = 7;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
 const LS_SNAP = 'wh_house_assist_snap'; // 自动快照（最近 3 份）
@@ -588,6 +632,15 @@ function migrate(d){
     5: st=>{                                   // 1.5.0：现场手册勾选
       st.houses=(st.houses||[]).map(hh=>{
         if(!hh.field||typeof hh.field!=='object') hh.field={};
+        return hh;
+      });
+      return st;
+    },
+    7: st=>{                                   // 1.8.0：现场改为“选答案”，旧勾选没有答案内容，清掉重记
+      st.houses=(st.houses||[]).map(hh=>{
+        const f={};
+        Object.keys(hh.field||{}).forEach(k=>{ if(typeof hh.field[k]==='string') f[k]=hh.field[k]; });
+        hh.field=f;
         return hh;
       });
       return st;
@@ -1336,122 +1389,261 @@ function syncPanels(h,c){
 /* ========== 现场手册 ========== */
 const WHO={agent:'交中介',with:'需陪同',self:'自己核'};
 
-/* 阶段一：站在门口就能问，问完判断值不值得细查 */
+/* 四个目的：现场每句话都为其中之一服务，不为这四个目的服务的，不值得问 */
+const GOALS=[
+  {k:'fit',  n:'①', t:'合不合我的需求', s:'电梯、能租、能转手——不合就别谈价', c:'#1F3D35'},
+  {k:'price',n:'②', t:'能压到多少钱',   s:'每个答案要么是筹码，要么是死路',   c:'#B4472E'},
+  {k:'cash', n:'③', t:'我要掏多少现金', s:'首付、税费、补装修，都是真金白银',   c:'#A9761B'},
+  {k:'safe', n:'④', t:'能不能拿到手',   s:'产权、贷款、户口，卡一条就全白费',   c:'#2E7D5B'}
+];
+
+/* 阶段一：站在门口就能问。每条都带“为什么问 / 值多少钱 / 三种答法分别怎么办” */
 const FIELD_QUICK=[
-  {k:'fq1',q:'这套挂多久了？降过价吗？',
-   listen:'挂 6 个月以上、降过两次，可以往下压；刚挂一周就催你定，多半是试探。'},
-  {k:'fq13',q:'这个小区最近三个月成交了几套？什么单价？',
-   listen:'让中介调平台成交记录，别让他估。成交单价 × 面积 ＝ 真实市值，和挂牌价的差额就是可砍空间；回“最近没成交”＝小区滞销，更好压。'},
-  {k:'fq2',q:'为什么卖？是换房还是别的原因？',
-   listen:'换房已下定＝真急；继承、离婚析产＝共有人多、税费可能高；“投资到期”基本都是套话。'},
-  {k:'fq3',q:'满两年了吗？是家里唯一一套吗？',
-   listen:'不满二多 5% 增值税，不唯一多 1% 个税。这两条是硬筹码，值好几万。'},
-  {k:'fq4',q:'房本上写的是哪一年竣工？',
-   listen:'不是交房年。房龄决定首付是 20%、40% 还是 50%，也决定能贷几年。'},
-  {k:'fq14',q:'这套房按我的情况能贷多少？首付要备多少？',
-   listen:'成数看房龄：10 年内 8 成、10–20 年 6 成、20–30 年 5 成。中介报的是评估价口径，常低于成交价；你能贷多少，要按缴存基数和余额倍数取低值，这条自己去公积金中心核。'},
-  {k:'fq5',q:'还有贷款吗？剩多少？什么时候能解押？',
-   listen:'要你拿首付去帮他解押的，风险最大。正常是卖方自筹，或者走带押过户。'},
-  {k:'fq6',q:'物业费多少一平？欠到几月了？',
-   listen:'欠费最后容易算到你头上。物业费高、服务差的小区，租金也涨不上去。'},
-  {k:'fq7',q:'这栋楼几部电梯？几梯几户？坏过没有？',
-   listen:'单梯配 18 层以上，早高峰是灾难。老电梯还要问维修基金还剩多少。'},
-  {k:'fq8',q:'装修哪年做的？家电哪些能留下？',
-   listen:'5 年内、厨卫没动过才算“能直租”。全带走的话，自己配一套要两万起。'},
-  {k:'fq9',q:'楼总共几层？这套在第几层？',
-   listen:'顶楼怕漏、一楼怕潮、设备层怕吵。同一栋楼里，楼层差价就是砍价依据。'},
-  {k:'fq10',q:'这房子现在能租多少？好不好租？',
-   listen:'月租 ×12 ÷ 总价低于 3.5%，当投资买就不划算——这是唯一能用数字杀掉一套房的指标。'},
-  {k:'fq11',q:'户口迁走了吗？学位这几年用过吗？',
-   listen:'学位占用对自用是硬伤；户口不迁，就留尾款压着，迁完再付。'},
-  {k:'fq12',q:'有没有漏过水、返过潮？修过吗？',
-   listen:'问“修过没有”比问“漏不漏”有效，人容易顺着说。再问一句“哪年修的、谁修的”。'}
+  /* ① 合不合需求 */
+  {k:'fq10',goal:'fit',q:'这房子现在能租多少？同户型空了多久才租掉？',
+   why:'租金是唯一能用数字否掉一套房的指标',
+   worth:'租售比 <3.5% 就别当投资买',
+   listen:'别问“能租多少”，问“同户型最近实际租掉的是多少、空了多久”。中介报的都是挂牌价。',
+   opts:[
+     {v:'g',t:'1100 以上，一周就租掉',m:0,act:'租售比 4.7% 起，租金能顶大半月供——这套值得进算账页。'},
+     {v:'m',t:'800–1000，空一个月',m:0,act:'按 900 算，别按中介报的 1200 算。3.4%–4.3%，勉强及格，价格必须压。'},
+     {v:'b',t:'700 以下，或“不好租”',m:0,act:'租售比不到 3%，当投资不划算。只当自住买，价格要再压 5% 才谈。'}
+   ]},
+  {k:'fq7',goal:'fit',q:'几梯几户？电梯坏过没有？',
+   why:'电梯是硬需求，梯户比决定以后好不好租、好不好卖',
+   worth:'单梯高层，转手时买家第一句就砍价',
+   listen:'两梯四户算正常；单梯配 18 层以上，早高峰是灾难。再问维修基金还剩多少。',
+   opts:[
+     {v:'g',t:'两梯四户及以下',m:0,act:'达标。上下班不用等，租客和接盘的人都吃这一套。'},
+     {v:'m',t:'两梯六户，要等一趟',m:0,act:'能接受，但转手时是减分项——记下来，谈价时提一句。'},
+     {v:'b',t:'单梯 18 层以上／常坏',m:0,act:'硬伤，老人住不了、租客也嫌。这套可以直接走，别耗时间。'}
+   ]},
+  {k:'fq9',goal:'fit',q:'楼总共几层？这套在第几层？',
+   why:'顶楼怕漏、一楼怕潮、临街怕吵，楼层决定以后能不能脱手',
+   worth:'同栋楼里，楼层差价就是你的砍价依据',
+   listen:'顺带问“电梯到不到车库”“这层有没有设备间”，这两个问题能问出中介没说的东西。',
+   opts:[
+     {v:'g',t:'中间层（3 层到次顶）',m:0,act:'最好卖的楼层。租得快、转手快，别在楼层上让价。'},
+     {v:'m',t:'顶楼或一楼',m:0.8,act:'本来就该比中间层低 3%–5%。问“顶楼做过防水吗”，答不上来就按 1 万砍。'},
+     {v:'b',t:'设备层／正对马路／被挡光',m:1.2,act:'这类最难卖。除非比同小区低 8%，否则不考虑。'}
+   ]},
+  {k:'fq6',goal:'fit',q:'物业费多少一平？欠到几月了？',
+   why:'物业费是持有成本，也决定租金上限；欠费最后常算到买家头上',
+   worth:'欠费几百到几千，从尾款里扣',
+   listen:'问“欠到几月”而不是“欠没欠”。再问“小区换过物业吗”，换过两轮的，多半有硬伤。',
+   opts:[
+     {v:'g',t:'1.5 元/㎡ 以内，不欠费',m:0,act:'持有成本可控，租金里净落得多。'},
+     {v:'m',t:'1.5–2.5 元/㎡',m:0,act:'正常水平。但要问清车位费、电梯费是不是另收。'},
+     {v:'b',t:'超过 2.5 元／欠半年以上',m:-0.3,act:'欠费必须让卖方结清出证明，否则从尾款扣——这笔钱不该你出。'}
+   ]},
+
+  /* ② 能压到多少钱 */
+  {k:'fq1',goal:'price',q:'这套挂多久了？降过价吗？',
+   why:'挂牌时长＝卖方的耐心，耐心就是价差',
+   worth:'挂半年以上，可压 1–2 万',
+   listen:'挂 6 个月以上、降过两次，可以往下压；刚挂一周就催你定，多半是在试你的底线。',
+   opts:[
+     {v:'g',t:'半年以上，降过价',m:1.0,act:'按最近成交单价再低 5% 开价。他不急不会挂半年。'},
+     {v:'m',t:'2–3 个月，没降过',m:0.8,act:'正常节奏。用成交单价砍，别拿挂牌价当基准。'},
+     {v:'b',t:'刚挂一周／死守不降',m:0,act:'没筹码。别在价格上耗，改谈家电、税费、过户时间。'}
+   ]},
+  {k:'fq13',goal:'price',q:'这个小区近三个月成交了几套？什么单价？',
+   why:'成交单价×面积＝真实市值，和挂牌价的差就是可砍空间',
+   worth:'拿到成交记录，通常能砍出 2–3 万',
+   listen:'让中介当场调平台成交记录，不接受“大概”“差不多”。回“最近没成交”＝小区滞销，更好压。',
+   opts:[
+     {v:'g',t:'拿到 2–3 套，单价低于挂牌',m:1.2,act:'用最低那套的单价×你的面积当报价，把他手机上的页面拍下来。'},
+     {v:'m',t:'只有 1 套，或和挂牌差不多',m:0.5,act:'样本太少。再问隔壁小区同户型，横向比一比。'},
+     {v:'b',t:'“最近没成交”',m:1,act:'卖不动的小区，卖家更急。照挂牌价砍 8% 试水，看他反应。'}
+   ]},
+  {k:'fq2',goal:'price',q:'为什么卖？是换房还是别的原因？',
+   why:'卖得急＝让价空间；卖得不急＝只能按市场价谈',
+   worth:'真急的，能多让 1–2 万',
+   listen:'换房已下定＝真急；继承、离婚析产＝共有人多、税费可能高；“投资到期”基本都是套话。',
+   opts:[
+     {v:'g',t:'换房已下定／调动／还债',m:0.8,act:'问他“你那边几号要付钱”，把他的截止日变成你的筹码。'},
+     {v:'m',t:'改善、孩子上学，不急',m:0.3,act:'按市场价谈，别指望大降。改从税费和家电上找。'},
+     {v:'b',t:'继承／离婚／“投资到期”',m:0,act:'共有人多，谈价慢。先确认所有权利人都能到场签字，再谈钱。'}
+   ]},
+  {k:'fq12',goal:'price',q:'有没有漏过水、返过潮？修过吗？',
+   why:'维修费可以按报价单从房价里扣，这是最硬的砍价理由',
+   worth:'修过没修好，可压 0.5–1.5 万',
+   listen:'问“修过没有”比问“漏不漏”有效，人容易顺着说。再追问“哪年修的、谁修的、还在保修吗”。',
+   opts:[
+     {v:'g',t:'没有，或修过有记录',m:0,act:'拍照留证。这条不构成筹码，别硬编。'},
+     {v:'m',t:'有过，已修，墙面看得出来',m:0.5,act:'拍照，找师傅报个价，按报价的一半砍——他没法反驳。'},
+     {v:'b',t:'现在还在渗／天花板起皮',m:1.5,act:'要么压 1.5 万，要么直接放弃。渗水修不好会年年返。'}
+   ]},
+
+  /* ③ 我要掏多少现金 */
+  {k:'fq3',goal:'cash',q:'满两年了吗？是家里唯一一套吗？',
+   why:'这两条直接决定你要不要多掏 6 万',
+   worth:'不满二多 5.3% 增值税，不唯一多 1% 个税',
+   listen:'看契税完税时间，不是看交房时间。“满二唯一”四个字要落到纸上。',
+   opts:[
+     {v:'g',t:'满二 + 唯一',m:0,act:'税费按最低算。这两条别再让价，一分都不该让。'},
+     {v:'m',t:'满二，但不唯一',m:-1,act:'1% 个税≈总价 1%。要求卖方承担，或直接从成交价里扣。'},
+     {v:'b',t:'不满两年',m:-1.5,act:'5.3% 增值税≈1.5 万，必须写清谁承担。谈不下来就等满二或换房。'}
+   ]},
+  {k:'fq4',goal:'cash',q:'房本上写的是哪一年竣工？',
+   why:'房龄决定首付是 2 成、4 成还是 5 成，差一倍',
+   worth:'10 年与 20 年，首付差 2.6 万',
+   listen:'不是交房年，是产证上的“竣工日期”。两者常差 1–2 年，正好卡在档位上。',
+   opts:[
+     {v:'g',t:'10 年以内',m:0,act:'首付 2 成，现金压力最小。这套的贷款条件最好。'},
+     {v:'m',t:'10–20 年',m:0,act:'首付 4 成。同样是 26 万的房子，你要多掏 5 万现金，别算错。'},
+     {v:'b',t:'20–30 年',m:0,act:'首付 5 成，年限还被压短，月供反而更高。要么压价，要么换房。'}
+   ]},
+  {k:'fq14',goal:'cash',q:'这套按我的情况能贷多少？首付要备多少？',
+   why:'中介报的是评估价口径，常低于成交价，首付会被悄悄抬高',
+   worth:'口径差 5%，首付就差 1.3 万',
+   listen:'听他报的成数，再问一句“按评估价还是成交价算”。答不上来的，这条就不能信。',
+   opts:[
+     {v:'g',t:'给了书面试算，额度够',m:0,act:'把试算单拍照存下。签约时按这个数写贷款条款。'},
+     {v:'m',t:'只说“大概能贷 x 成”',m:0,act:'自己去公积金中心打试算单，别信口头。跑半天，能省几万。'},
+     {v:'b',t:'“你这种情况贷不了这么多”',m:0,act:'这条不确认，一分定金都别付。先查缴存基数和余额倍数。'}
+   ]},
+  {k:'fq8',goal:'cash',q:'装修哪年做的？家电哪些能留下？',
+   why:'“精装”是你要的，但全带走的话，自己配一套 2 万起',
+   worth:'家电全带走＝多掏 1–2 万',
+   listen:'问“哪些留下”要一项项点：空调几台、热水器、油烟机、衣柜。含糊的默认不留。',
+   opts:[
+     {v:'g',t:'5 年内，厨卫没动，家电全留',m:0,act:'能直租。这是加分项，别在装修上再贴钱。'},
+     {v:'m',t:'5–10 年，家电带走一半',m:-1,act:'家电折价 1 万，写进合同附件清单，逐项打勾。'},
+     {v:'b',t:'毛坯／10 年以上／全带走',m:-2,act:'按 2 万补装修预留，从房价里扣。否则你的现金缺口会翻倍。'}
+   ]},
+
+  /* ④ 能不能拿到手 */
+  {k:'fq5',goal:'safe',q:'还有贷款吗？剩多少？什么时候能解押？',
+   why:'解押卡住，你的首付就压在别人账上',
+   worth:'要你垫资解押的，风险最高',
+   listen:'正常是卖方自筹，或走带押过户。听到“你先付一部分帮我解押”，这套就得重新想。',
+   opts:[
+     {v:'g',t:'没贷款，或卖方自筹解押',m:0,act:'安全。仍要把解押日期写进合同，逾期算违约。'},
+     {v:'m',t:'有贷款，能走带押过户',m:0,act:'芜湖可以带押过户。让中介去银行和登记中心两边确认口径。'},
+     {v:'b',t:'要你拿首付帮他解押',m:0,act:'最大风险，钱出去就收不回。除非走资金监管，否则直接放弃。'}
+   ]},
+  {k:'fq11',goal:'safe',q:'户口迁走了吗？学位这几年用过吗？',
+   why:'户口和学位，是交房时最容易翻脸的两件事',
+   worth:'学位被占，这套房对你的价值直接归零',
+   listen:'中介说“没用过”零成本，说错了也不赔。要自己去对口学校或教育局查。',
+   opts:[
+     {v:'g',t:'没户口，学位没用过',m:0,act:'把“学位未占用”写进合同，加违约条款。'},
+     {v:'m',t:'户口在，承诺迁走',m:0,act:'留 1–2 万尾款，迁完再付。时限写清，逾期按日算违约金。'},
+     {v:'b',t:'学位被占／户口不迁',m:0,act:'学位被占就换房；户口不迁就压尾款。两条都不接受，走人。'}
+   ]}
 ];
 
 /* 阶段二：看中了再逐项落地，每项都写清怎么核、谁能替你做 */
 const FIELD_DEEP=[
-  {g:'① 产权与产证（最重要，一条不过就放弃）',items:[
+  {g:'① 产权与产证',sub:'一条不过就放弃',goal:'safe',items:[
     {k:'fd1',q:'产证原件看一下，共有人都同意卖吗？',
      check:'看原件，核对权利人与身份证；同步拉《不动产登记查询单》，查抵押、查封、异议、居住权。',
-     out:'产证正页与附记页照片、3 日内查询单',who:'with'},
+     out:'产证正页与附记页照片、3 日内查询单',who:'with',
+     fail:'有人不同意卖，合同直接无效，定金也难要回来。'},
     {k:'fd2',q:'卖方本人能到场吗？不能的话委托书公证了吗？',
      check:'核对委托事项是否含“出售”和“收款”，委托人身份与产证权利人是否一致。',
-     out:'公证书复印件、受托人身份证',who:'with'},
+     out:'公证书复印件、受托人身份证',who:'with',
+     fail:'无权代理，签字无效——过户当天才发现，前面全白跑。'},
     {k:'fd3',q:'有没有给谁设过居住权？现在有人住、有租约吗？',
      check:'看查询单的“居住权”和“租赁备案”栏；有租约要拿到承租人放弃优先购买权的书面文件。',
-     out:'查询单、放弃优先购买权声明',who:'self'}
+     out:'查询单、放弃优先购买权声明',who:'self',
+     fail:'设了居住权就赶不走人；租客还能主张优先购买权，让合同作废。'}
   ]},
-  {g:'② 土地与房龄（直接决定首付和年限）',items:[
+  {g:'② 土地与房龄',sub:'直接决定首付和贷款年限',goal:'cash',items:[
     {k:'fd4',q:'土地是出让还是划拨？使用期限到哪年？',
      check:'看产证「权利性质」「使用期限」两栏。划拨地要算补缴出让金，几千到几万。',
-     out:'产证对应页面照片',who:'self'},
+     out:'产证对应页面照片',who:'self',m:-0.8,
+     fail:'划拨地要补缴出让金，几千到几万，谁付必须在合同里写死。'},
     {k:'fd5',q:'竣工日期具体是哪一天？',
      check:'以产证「竣工日期」为准，不是挂牌页写的小区交付年份，两者常差 1–2 年。',
-     out:'产证竣工日期照片',who:'self'}
+     out:'产证竣工日期照片',who:'self',m:-2.8,
+     fail:'差 1–2 年就可能从 4 成首付跳到 5 成，26 万的房子多掏 2.8 万现金。'}
   ]},
-  {g:'③ 税费条件（满二唯一，值两三万）',items:[
+  {g:'③ 税费条件',sub:'满二唯一，值两三万',goal:'cash',items:[
     {k:'fd6',q:'契税票在不在？满二按哪个时间算？',
      check:'满二看「契税完税时间」与「登记时间」孰先，不是看合同签订日。',
-     out:'契税完税证明、产证登记日期',who:'self'},
+     out:'契税完税证明、产证登记日期',who:'self',m:-1.5,
+     fail:'满二时间算错，5.3% 增值税≈1.5 万就得你掏。'},
     {k:'fd7',q:'您家庭在芜湖一共几套住房？',
      check:'唯一要按家庭算：本人 + 配偶 + 未成年子女。带身份证去不动产中心查，中介转述不算。',
-     out:'家庭住房查询结果',who:'self'}
+     out:'家庭住房查询结果',who:'self',m:-0.5,
+     fail:'算成三套，契税按 3% 而不是 1%，多掏五六千。'}
   ]},
-  {g:'④ 贷款与解押（钱怎么解，比价格重要）',items:[
+  {g:'④ 贷款与解押',sub:'钱怎么解，比价格重要',goal:'safe',items:[
     {k:'fd8',q:'贷款还剩多少？抵押权人是谁？几号能解押？',
      check:'让卖方去贷款行打还款计划或结清试算；解押日期写进合同，逾期要约定违约责任。',
-     out:'还款计划表、合同解押条款',who:'agent'},
+     out:'还款计划表、合同解押条款',who:'agent',
+     fail:'解押拖一个月，你的首付就在别人账上压一个月。'},
     {k:'fd9',q:'这套能不能走带押过户？',
      check:'芜湖已推行带押过户，符合条件不必先凑钱解押；问清银行和登记中心两边口径。',
-     out:'银行与登记中心的答复',who:'agent'}
+     out:'银行与登记中心的答复',who:'agent',m:-1,
+     fail:'不能带押就得先凑钱解押，过桥资金 1–2 个点，几万块。'}
   ]},
-  {g:'⑤ 户口与学位（最容易在交房时翻脸）',items:[
+  {g:'⑤ 户口与学位',sub:'最容易在交房时翻脸',goal:'safe',items:[
     {k:'fd10',q:'户口什么时候迁走？有没有挂靠的亲戚？',
      check:'户口一般要产权人本人去派出所查；把迁出时限写进合同，留 1–2 万尾款。',
-     out:'户口承诺条款 + 尾款约定',who:'with'},
+     out:'户口承诺条款 + 尾款约定',who:'with',
+     fail:'户口不迁，孩子上学、以后再卖都受影响。留 1–2 万尾款压着。'},
     {k:'fd11',q:'学位这几年被用过吗？对口哪所学校？',
      check:'去对口学校或教育局查占用；中介说“没用过”零成本，说错了也不赔。',
-     out:'学校或教育局的查询结果',who:'self'}
+     out:'学校或教育局的查询结果',who:'self',
+     fail:'学位被占，这套房对你的最大价值就没了。'}
   ]},
-  {g:'⑥ 费用结清（交房当天最容易扯皮）',items:[
+  {g:'⑥ 费用结清',sub:'交房当天最容易扯皮',goal:'cash',items:[
     {k:'fd12',q:'物业费、水电燃气、维修基金都结清了吗？',
      check:'让物业开结清证明；过户当天再抄一次表、拍照，差额当场结。',
-     out:'结清证明、表底照片、维修基金凭证',who:'agent'}
+     out:'结清证明、表底照片、维修基金凭证',who:'agent',m:-0.3,
+     fail:'欠几年的物业费、暖气费，最后都算到买家头上。'}
   ]},
-  {g:'⑦ 房屋本体（照片和报价单是你的刀）',items:[
+  {g:'⑦ 房屋本体',sub:'照片和报价单就是你的刀',goal:'price',items:[
     {k:'fd13',q:'墙角、卫生间外墙、飘窗有没有渗水返潮？',
      check:'雨后第二天看最准；摸柜子内侧、看窗角有没有发霉、天花板有没有起皮。',
-     out:'照片/视频 + 维修报价单',who:'self'},
+     out:'照片/视频 + 维修报价单',who:'self',m:1,
+     fail:'修一次 5 千到 2 万，修不好年年返潮。'},
     {k:'fd14',q:'水压、下水、地漏反味怎么样？',
      check:'同时开两个水龙头看水压；接一盆水倒进地漏闻味；冲马桶看回水。',
-     out:'现场视频',who:'self'},
+     out:'现场视频',who:'self',m:0.3,
+     fail:'老管道反味，装修也救不回来；住着难受，租客到期就走。'},
     {k:'fd15',q:'楼下邻居说过漏水吗？这栋楼修过什么？',
      check:'直接敲楼下门问，比问卖方有效十倍；再去物业查维修记录。',
-     out:'邻居与物业的口头记录（写进备注）',who:'self'},
-    {k:'fd16',q:'有没有违建、加建、改过承重墙？',
+     out:'邻居与物业的口头记录（写进备注）',who:'self',m:1,
+     fail:'楼上漏过水，你家天花板迟早出问题，而且没法提前修。'},
+    {k:'fd16',q:'有没有违建、加建、改过承重墙？',goal:'safe',
      check:'看天井、院子、阳光房、封阳台；有违建可能过不了户、贷不了款。',
-     out:'现场照片 + 物业确认',who:'self'}
+     out:'现场照片 + 物业确认',who:'self',
+     fail:'有违建过不了户、贷不了款，得先拆了才能交易。'}
   ]},
-  {g:'⑧ 交易与合同（顺序错一步，最贵）',items:[
+  {g:'⑧ 交易与合同',sub:'顺序错一步，最贵',goal:'safe',items:[
     {k:'fd17',q:'首付走不走资金监管？网签价和计税价一致吗？',
      check:'签《存量房交易结算资金托管协议》，钱进监管账户；两个价格不一致，贷款直接无效。',
-     out:'托管协议、网签合同',who:'agent'},
+     out:'托管协议、网签合同',who:'agent',
+     fail:'钱不进监管，卖方跑路你一分追不回。'},
     {k:'fd18',q:'贷款批不下来，定金退不退？',
      check:'必须写进合同：因贷款未批或额度不足导致无法履约，买方有权解约、全额退定金，互不违约。',
-     out:'合同附加条款',who:'self'},
+     out:'合同附加条款',who:'self',
+     fail:'没写这条，贷款批不下来，定金 2 万直接没。'},
     {k:'fd19',q:'首付什么时候进监管？过户前还是过户后？',
      check:'顺序是：申请贷款 → 审批通过 → 首付进监管 → 过户 → 抵押 → 放款。芜湖要求过户前提交申请。',
-     out:'流程节点写进合同',who:'agent'}
+     out:'流程节点写进合同',who:'agent',
+     fail:'顺序反了，钱进了卖方账户，过户却卡住。'}
   ]}
 ];
 
 function fieldText(h){
-  let out='【看房速问】'+((h&&h.community)?' · '+h.community:'')+'\n';
-  FIELD_QUICK.forEach((it,i)=>{ out+=(i+1)+'. '+it.q+'\n   听：'+it.listen+'\n'; });
+  const pick=it=>{ const v=fv(h,it.k); const o=it.opts.find(x=>x.v===v); return o?o.t:''; };
+  let out='【现场·按目的问】'+((h&&h.community)?' · '+h.community:'')+'\n';
+  GOALS.forEach(g=>{
+    out+='\n'+g.n+' '+g.t+'（'+g.s+'）\n';
+    FIELD_QUICK.filter(it=>it.goal===g.k).forEach((it,i)=>{
+      out+=(i+1)+'. '+it.q+'\n   为什么问：'+it.why+'（'+it.worth+'）\n   听：'+it.listen+'\n';
+      const a=pick(it); if(a) out+='   【现场答案】'+a+'\n';
+    });
+  });
   out+='\n【看中后细查】\n';
   FIELD_DEEP.forEach(g=>{
-    out+='\n'+g.g+'\n';
-    g.items.forEach(it=>{ out+='· '+it.q+'\n  怎么核：'+it.check+'\n  谁来做：'+WHO[it.who]+'\n'; });
+    out+='\n'+g.g+'（'+g.sub+'）\n';
+    g.items.forEach(it=>{ out+='· '+it.q+'\n  怎么核：'+it.check+'\n  不过会怎样：'+it.fail+'\n  谁来做：'+WHO[it.who]+'\n'; });
   });
   out+='\n—— 钱不经中介手，口头承诺一律写进合同。\n';
   return out;
@@ -1459,53 +1651,181 @@ function fieldText(h){
 
 let fhid=null, fieldMode='quick';
 
+const QV={g:1,m:1,b:1}, DV={ok:1,bad:1};
+function fv(h,k){ const v=h.field&&h.field[k]; return (typeof v==='string'&&(QV[v]||DV[v]))?v:''; }
+function asked(h,k){ return !!(h.field&&h.field[k]); }
+function goalOf(it,g){ return it.goal||g.goal; }
+
+function fieldStats(h){
+  const qAll=FIELD_QUICK.length, dAll=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
+  const qDone=FIELD_QUICK.filter(it=>asked(h,it.k)).length;
+  const dDone=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>asked(h,it.k)).length,0);
+  return {qAll,dAll,qDone,dDone,pct:Math.round((qDone+dDone)/(qAll+dAll)*100)};
+}
+/* 目的②：已经抓到的砍价筹码（元） */
+function cutOf(h){
+  let s=0;
+  FIELD_QUICK.forEach(it=>{
+    if(it.goal!=='price') return;
+    const v=fv(h,it.k); if(!v) return;
+    const o=it.opts.find(x=>x.v===v); if(o) s+=nv(o.m,0);
+  });
+  const raw=Math.max(0,s)*10000;
+  const cap=nv(h.total,0)*0.12;                       // 单套最多砍到 12%，再多就是幻想
+  return cap>0?Math.min(raw,cap):raw;
+}
+/* 目的③：已经发现的额外支出（元） */
+function extraOf(h){
+  let s=0;
+  FIELD_QUICK.forEach(it=>{
+    if(it.goal!=='cash') return;
+    const v=fv(h,it.k); if(!v) return;
+    const o=it.opts.find(x=>x.v===v); if(o&&nv(o.m,0)<0) s-=nv(o.m,0);
+  });
+  FIELD_DEEP.forEach(gr=>gr.items.forEach(it=>{
+    if(goalOf(it,gr)!=='cash') return;
+    if(fv(h,it.k)==='bad'&&nv(it.m,0)<0) s-=nv(it.m,0);
+  }));
+  return s*10000;
+}
+/* 目的①④：不合格 / 有问题的条目 */
+function goalBad(h,gk){
+  const out=[];
+  FIELD_QUICK.forEach(it=>{ if(it.goal===gk&&fv(h,it.k)==='b') out.push(it); });
+  FIELD_DEEP.forEach(gr=>gr.items.forEach(it=>{ if(goalOf(it,gr)===gk&&fv(h,it.k)==='bad') out.push(it); }));
+  return out;
+}
+
+function jumpGoal(k){
+  if(fieldMode!=='quick'){ fieldMode='quick'; render(); setTimeout(()=>jumpGoal(k),40); return; }
+  const el=document.getElementById('g-'+k); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function qCard(h,it){
+  const v=fv(h,it.k), sel=it.opts.find(x=>x.v===v);
+  const idx=FIELD_QUICK.indexOf(it)+1;
+  return `<div class="fq ${v?'done':''}" data-fk="${it.k}">
+    <div class="qline">
+      <span class="no">${v?'✓':idx}</span>
+      <div class="q">${it.q}</div>
+    </div>
+    <div class="whyline"><b>为什么问</b>${it.why}<span class="worth">${it.worth}</span></div>
+    <div class="listen"><b>听：</b>${it.listen}</div>
+    <div class="opts">${it.opts.map(o=>
+      `<button class="opt ${v===o.v?'sel '+o.v:''}" onclick="pickOpt('${it.k}','${o.v}')">${o.t}</button>`).join('')}</div>
+    ${sel?`<div class="actbox ${v}">${sel.act}</div>`:''}
+  </div>`;
+}
+
+function dCard(h,it){
+  const v=fv(h,it.k);
+  return `<div class="fd ${v==='ok'?'done':''}" data-fk="${it.k}">
+    <div class="q">${it.q}</div>
+    <div class="kv"><i>怎么核：</i>${it.check}</div>
+    <div class="kv"><i>要拿到：</i>${it.out}</div>
+    <div class="kv"><i>不过会怎样：</i><span class="failtx">${it.fail}</span></div>
+    <div class="fdrow">
+      <span class="who ${it.who}">${WHO[it.who]}</span>
+      <div class="opts">
+        <button class="opt ${v==='ok'?'sel g':''}" onclick="pickDeep('${it.k}','ok')">✓ 没问题</button>
+        <button class="opt ${v==='bad'?'sel b':''}" onclick="pickDeep('${it.k}','bad')">✗ 有问题</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function goalBoard(h){
+  return `<div class="gboard">${GOALS.map(g=>{
+    const items=FIELD_QUICK.filter(x=>x.goal===g.k);
+    const done=items.filter(x=>asked(h,x.k)).length;
+    const bad=goalBad(h,g.k).length;
+    let right=`问了 ${done}/${items.length}`, cls='';
+    if(g.k==='price'){
+      const c=cutOf(h);
+      if(c>0){ right=`可压 ${wan(c)} 万`; cls='good'; }
+    } else if(g.k==='cash'){
+      const e=extraOf(h);
+      if(e>0){ right=`多掏 ${wan(e)} 万`; cls='warn'; }
+    } else if(bad){
+      right=`${bad} 条不合格`; cls='warn';
+    }
+    return `<div class="grow" onclick="jumpGoal('${g.k}')">
+      <span class="gnum" style="background:${g.c}">${g.n}</span>
+      <div class="gmid"><b>${g.t}</b><i>${g.s}</i></div>
+      <span class="grt ${cls}">${right}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function verdictCard(h){
+  const s=S.settings, k=costOf(h);
+  const cut=cutOf(h), extra=extraOf(h);
+  const price=nv(h.total,0), budget=nv(s.budget,0);
+  const open=Math.max(0,price-cut);
+  const yp=k.yieldPct;
+  const fit=[
+    {t:'总价', ok:price>0&&price<=budget, v:price?money(price):'未填'},
+    {t:'租售比', ok:yp>=3.5, v:yp>0?yp.toFixed(1)+'%':'未填租金'},
+    {t:'房龄', ok:k.age<=20, v:(k.age||'—')+' 年'}
+  ];
+  const fitLine=fit.map(f=>`${f.t} ${f.v} ${f.ok?'✓':'✗'}`).join(' · ');
+  const bads=goalBad(h,'safe').concat(goalBad(h,'fit'));
+  const safeLeft=FIELD_QUICK.filter(it=>it.goal==='safe'&&!asked(h,it.k)).length
+    + FIELD_DEEP.reduce((a,gr)=>a+gr.items.filter(it=>goalOf(it,gr)==='safe'&&!asked(h,it.k)).length,0);
+
+  let foot;
+  if(!price) foot='总价还没填。回「房源」把总价和建成年代补上，这里才算得出数。';
+  else if(bads.length) foot=`还有 ${bads.length} 个卡点没解决，先处理再付定金：${bads.slice(0,2).map(b=>b.q.replace(/[？?].*$/,'')).join('；')}。`;
+  else if(price>budget) foot=`比预算高 ${wan(price-budget)} 万。要么砍到位，要么换房——别用“再想想”解决。`;
+  else foot=`价格能压到 ${wan(open)} 万左右，一次性要备 ${wan(k.cash)} 万。这套可以进「算账」细算，再决定付不付定金。`;
+
+  return `<div class="panel" style="margin-top:14px;">
+    <h3>问到现在，这套的结论</h3>
+    <div class="vcard">
+      <div class="vrow"><i>① 合不合需求</i><div>${fitLine}</div></div>
+      <div class="vrow"><i>② 能压多少</i><div>${cut>0?`已抓筹码可压 ${wan(cut)} 万，建议开价 ${wan(open)} 万（挂牌 ${price?wan(price):'—'} 万）`:'还没抓到筹码——先问“挂多久”“近期成交价”'}</div></div>
+      <div class="vrow"><i>③ 要掏多少</i><div>一次性现金 ${wan(k.cash)} 万${extra>0?`，另有 ${wan(extra)} 万是税费、首付或补装修上多出来的`:''}</div></div>
+      <div class="vrow"><i>④ 卡点</i><div>${bads.length?bads.slice(0,2).map(b=>b.q.replace(/[？?].*$/,'')).join('；'):(safeLeft?`还有 ${safeLeft} 条没确认——没问到不等于没问题`:'已确认的部分都没问题')}</div></div>
+      <div class="vfoot">${foot}</div>
+    </div>
+    <p class="hint" style="margin:10px 0 0;">这四个数随你选的答案实时变。答案没选完，数字一定偏低——所以没问到的，别当成没问题。</p>
+  </div>`;
+}
+
 function vwField(){
   if(!S.houses.length){
     return `<div class="empty">
       <h3>先建一套房源</h3>
-      <p>现场清单会记在具体房源上，看房时勾一项、回来就知道哪套问到哪一步。</p>
+      <p>现场清单会记在具体房源上，看房时选一项、回来就知道哪套问到哪一步。</p>
       <button class="btn" onclick="newHouse()">+ 新增房源</button>
     </div>`;
   }
   if(!fhid || !getHouse(fhid)) fhid=S.houses[0].id;
-  const h=getHouse(fhid);
-  const doneQ=FIELD_QUICK.filter(it=>h.field&&h.field[it.k]).length;
-  const allDeep=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
-  const doneD=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>h.field&&h.field[it.k]).length,0);
-  const total=FIELD_QUICK.length+allDeep, done=doneQ+doneD;
-  const pct=Math.round(done/total*100);
+  const h=getHouse(fhid), st=fieldStats(h);
 
   const opts=S.houses.map(x=>`<option value="${x.id}" ${x.id===fhid?'selected':''}>${esc(x.community||'未命名')}</option>`).join('');
 
-  const quick=FIELD_QUICK.map((it,i)=>{
-    const on=!!(h.field&&h.field[it.k]);
-    return `<div class="fq ${on?'done':''}" data-fk="${it.k}">
-      <div class="no" onclick="tickField('${it.k}')">${on?'✓':i+1}</div>
-      <div style="flex:1;min-width:0;">
-        <div class="q">${it.q}</div>
-        <div class="listen"><b>听：</b>${it.listen}</div>
+  const quick=GOALS.map(g=>{
+    const items=FIELD_QUICK.filter(x=>x.goal===g.k);
+    const done=items.filter(x=>asked(h,x.k)).length;
+    return `<div class="gblock" id="g-${g.k}">
+      <div class="ghead">
+        <span class="gnum" style="background:${g.c}">${g.n}</span>
+        <div class="gmid"><b>${g.t}</b><i>${g.s}</i></div>
+        <span class="gcnt">${done}/${items.length}</span>
       </div>
-      <div class="tick2" onclick="tickField('${it.k}')">${on?'✓':''}</div>
+      ${items.map(it=>qCard(h,it)).join('')}
     </div>`;
   }).join('');
 
-  const deep=FIELD_DEEP.map(g=>`<div class="fg">
-    <div class="gt">${g.g}</div>
-    ${g.items.map(it=>{
-      const on=!!(h.field&&h.field[it.k]);
-      return `<div class="fd ${on?'done':''}" data-fk="${it.k}">
-        <div style="display:flex;gap:9px;align-items:flex-start;">
-          <div class="tick2" onclick="tickField('${it.k}')">${on?'✓':''}</div>
-          <div style="flex:1;min-width:0;">
-            <div class="q">${it.q}</div>
-            <div class="kv"><i>怎么核：</i>${it.check}</div>
-            <div class="kv"><i>要拿到：</i>${it.out}</div>
-            <span class="who ${it.who}" onclick="tickField('${it.k}')">${WHO[it.who]}</span>
-          </div>
-        </div>
-      </div>`;
-    }).join('')}
-  </div>`).join('');
+  const deep=FIELD_DEEP.map(g=>{
+    const badge=GOALS.find(x=>x.k===g.goal);
+    const done=g.items.filter(it=>asked(h,it.k)).length;
+    return `<div class="fg">
+      <div class="gt">${g.g}<span class="gsub">${g.sub}</span><span class="gtag">${badge.n} ${badge.t} · ${done}/${g.items.length}</span></div>
+      ${g.items.map(it=>dCard(h,it)).join('')}
+    </div>`;
+  }).join('');
 
   return `<div class="panel" style="margin-bottom:14px;">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;">
@@ -1514,18 +1834,23 @@ function vwField(){
         <select onchange="setFieldHouse(this.value)">${opts}</select>
       </div>
       <div style="text-align:right;">
-        <div id="fPctNum" style="font-size:26px;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1;">${pct}%</div>
-        <div style="font-size:11px;color:var(--mute);margin-top:3px;">已问 ${doneQ}/${FIELD_QUICK.length} · 已核 ${doneD}/${allDeep}</div>
+        <div id="fPctNum" style="font-size:26px;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1;">${st.pct}%</div>
+        <div style="font-size:11px;color:var(--mute);margin-top:3px;">已问 ${st.qDone}/${st.qAll} · 已核 ${st.dDone}/${st.dAll}</div>
       </div>
     </div>
     <div style="height:5px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:12px;">
-      <div id="fPctBar" style="height:100%;width:${pct}%;background:var(--green);transition:width .3s;"></div>
+      <div id="fPctBar" style="height:100%;width:${st.pct}%;background:var(--green);transition:width .3s;"></div>
     </div>
     <div class="btnrow" style="margin-top:13px;">
       <button class="btn ghost half" onclick="copyFieldList()">复制全清单</button>
-      <button class="btn ghost half" onclick="resetField()">清空本套勾选</button>
+      <button class="btn ghost half" onclick="resetField()">清空本套作答</button>
     </div>
   </div>
+
+  <p class="hint" style="margin:-4px 0 8px;line-height:1.7;">
+    只问这四件事：<b>合不合需求</b>、<b>能压多少</b>、<b>要掏多少现金</b>、<b>能不能拿到手</b>。每句话后面的“为什么问”和“值多少钱”，就是它跟你目的的关系。
+  </p>
+  ${goalBoard(h)}
 
   <div class="seg">
     <button class="${fieldMode==='quick'?'on':''}" onclick="setFieldMode('quick')">一、看房时问</button>
@@ -1535,13 +1860,13 @@ function vwField(){
   ${fieldMode==='quick'?`
     <div class="panel">
       <h3>站在门口就能问完的 ${FIELD_QUICK.length} 句</h3>
-      <p class="hint" style="margin:-6px 0 8px;">边走边问，每句后面是“该听出什么”。问完还没被劝退，再进第二阶段。</p>
+      <p class="hint" style="margin:-6px 0 8px;">边看边问，听到哪种答法就点哪个。点完下面立刻告诉你：这答案值多少钱、接下来该做什么。</p>
       ${quick}
-      <p class="hint" style="margin:12px 0 0;">勾过的会变绿。别一次全问完，问到第 5、6 句时卖方就开始不耐烦了，先挑最影响钱的问。</p>
+      <p class="hint" style="margin:14px 0 0;">别一次全问完。问到第 5、6 句卖方就开始不耐烦了，先问带“可压”标签的。</p>
     </div>`:`
     <div class="panel">
-      <h3>看中之后的 ${allDeep} 项细查</h3>
-      <p class="hint" style="margin:-6px 0 12px;">每项都写了怎么核、要拿到什么、谁能替你做。绿标能交出去，黄标必须你亲眼，红标只能自己核。</p>
+      <h3>看中之后的 ${st.dAll} 项细查</h3>
+      <p class="hint" style="margin:-6px 0 12px;">每项都写了怎么核、要拿到什么、不过会怎样、谁能替你做。前两项决定“要不要继续”，后两项决定“要花多少、能不能到手”。</p>
       ${deep}
       <div class="fg">
         <div class="gt">谁能替你做</div>
@@ -1553,7 +1878,10 @@ function vwField(){
         三条底线：<b>钱不经中介手</b>（首付进监管账户）；<b>口头承诺一律落纸</b>（写进合同挂违约金）；<b>他越急你越慢</b>。
       </p>
     </div>`}
-  <div class="panel nxt">
+
+  ${verdictCard(h)}
+
+  <div class="panel nxt" style="margin-top:14px;">
     <h3 style="border:none;padding-bottom:0;margin-bottom:6px;">这套看上了，下一步算钱</h3>
     <p style="font-size:12.5px;color:var(--mute);line-height:1.75;margin:0 0 12px;">
       把成交价、装修预留填进去，直接算出一次性要掏出多少现金、月供够不够公积金覆盖、租售比值不值得买。
@@ -1566,33 +1894,24 @@ function goCalcFromField(){ chid=fhid; curId=fhid; calcTab='cost'; go('calc'); }
 
 function setFieldHouse(id){ fhid=id; render(); }
 function setFieldMode(m){ fieldMode=m; render(); }
-function tickField(k){
+
+function softField(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+function pickOpt(k,v){
   const h=getHouse(fhid); if(!h) return;
   h.field=h.field||{};
-  h.field[k]=!h.field[k];
-  save();
-  const el=document.querySelector('.fq[data-fk="'+k+'"], .fd[data-fk="'+k+'"]');
-  if(el){
-    const on=!!h.field[k];
-    el.classList.toggle('done', on);
-    const tk=el.querySelector('.tick2'); if(tk) tk.textContent= on?'✓':'';
-    const no=el.querySelector('.no'); if(no && on) no.textContent='✓';
-    if(no && !on){
-      const idx=FIELD_QUICK.findIndex(x=>x.k===k);
-      if(idx>=0) no.textContent=idx+1;
-    }
-  }
-  const doneQ=FIELD_QUICK.filter(x=>h.field[x.k]).length;
-  const allDeep=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
-  const doneD=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(x=>h.field[x.k]).length,0);
-  const total=FIELD_QUICK.length+allDeep, done=doneQ+doneD;
-  const pct=Math.round(done/total*100);
-  const bar=document.getElementById('fPctBar'); if(bar) bar.style.width=pct+'%';
-  const num=document.getElementById('fPctNum'); if(num) num.textContent=pct+'%';
+  h.field[k]=(fv(h,k)===v)?'':v;
+  save(); softField();
 }
+function pickDeep(k,v){
+  const h=getHouse(fhid); if(!h) return;
+  h.field=h.field||{};
+  h.field[k]=(fv(h,k)===v)?'':v;
+  save(); softField();
+}
+
 function resetField(){
   const h=getHouse(fhid); if(!h) return;
-  if(!confirm('清空这一套的现场勾选？房源本身不会删。')) return;
+  if(!confirm('清空这一套的现场作答？房源本身不会删，勾过的答案会一起清掉。')) return;
   h.field={}; save(); render();
 }
 function copyFieldList(){
