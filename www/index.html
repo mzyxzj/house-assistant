@@ -1662,28 +1662,28 @@ function fieldStats(h){
   const dDone=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>asked(h,it.k)).length,0);
   return {qAll,dAll,qDone,dDone,pct:Math.round((qDone+dDone)/(qAll+dAll)*100)};
 }
-/* 目的②：已经抓到的砍价筹码（元） */
+/* 每条答案都带一个 m：正数=能从价里省下来，负数=要多掏。
+   可压金额 = 所有正数之和，封顶 12%；额外支出 = 所有负数之和。 */
 function cutOf(h){
   let s=0;
   FIELD_QUICK.forEach(it=>{
-    if(it.goal!=='price') return;
     const v=fv(h,it.k); if(!v) return;
-    const o=it.opts.find(x=>x.v===v); if(o) s+=nv(o.m,0);
+    const o=it.opts.find(x=>x.v===v); if(o&&nv(o.m,0)>0) s+=nv(o.m,0);
   });
-  const raw=Math.max(0,s)*10000;
+  FIELD_DEEP.forEach(gr=>gr.items.forEach(it=>{
+    if(fv(h,it.k)==='bad'&&nv(it.m,0)>0) s+=nv(it.m,0);
+  }));
+  const raw=s*10000;
   const cap=nv(h.total,0)*0.12;                       // 单套最多砍到 12%，再多就是幻想
   return cap>0?Math.min(raw,cap):raw;
 }
-/* 目的③：已经发现的额外支出（元） */
 function extraOf(h){
   let s=0;
   FIELD_QUICK.forEach(it=>{
-    if(it.goal!=='cash') return;
     const v=fv(h,it.k); if(!v) return;
     const o=it.opts.find(x=>x.v===v); if(o&&nv(o.m,0)<0) s-=nv(o.m,0);
   });
   FIELD_DEEP.forEach(gr=>gr.items.forEach(it=>{
-    if(goalOf(it,gr)!=='cash') return;
     if(fv(h,it.k)==='bad'&&nv(it.m,0)<0) s-=nv(it.m,0);
   }));
   return s*10000;
