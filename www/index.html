@@ -47,7 +47,7 @@ h1,h2,h3,h4{margin:0;font-weight:700;}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
 nav::-webkit-scrollbar{display:none;}
 nav button{
-  padding:9px 12.5px 11px;font-size:13px;color:#A5B5AD;
+  padding:9px 16px 11px;font-size:13.5px;color:#A5B5AD;
   border-bottom:2.5px solid transparent;white-space:nowrap;
   transition:color .15s;
 }
@@ -363,16 +363,26 @@ table.plantb tbody tr:active td{background:var(--soft);}
 .qitem span{color:var(--mute);}
 .clause{background:#FAF8F3;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font-size:12.5px;line-height:1.85;color:#3C4A44;margin-bottom:9px;}
 .clause b{display:block;color:var(--deep);font-size:13px;margin-bottom:4px;}
-.roadwrap{display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
-.road{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;cursor:pointer;transition:background .15s;}
-.road:active{background:#FAF7F0;}
-.rn{flex:none;width:30px;height:30px;border-radius:9px;background:var(--deep);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
-.rb{flex:1;min-width:0;}
-.rb b{display:block;font-size:14px;color:var(--deep);font-weight:700;}
-.rk{font-size:9.5px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px;}
-.rb>span{display:block;font-size:11.5px;color:var(--mute);line-height:1.55;margin-top:3px;}
-.rb i{display:inline-block;font-style:normal;font-size:10.5px;color:var(--deep);background:#EAF3ED;border-radius:999px;padding:2px 8px;margin-top:7px;}
-.ra{flex:none;color:#C9C2B4;font-size:20px;line-height:1;margin-top:9px;}
+
+/* 我的页：状态条目 */
+.navrow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.navrow:last-of-type{border-bottom:none;}
+.navrow:active{background:#FAF7F0;}
+.nr-b{flex:1;min-width:0;}
+.nr-b b{display:block;font-size:13.5px;color:var(--deep);font-weight:600;}
+.nr-b i{display:block;font-style:normal;font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.5;}
+.nr-a{flex:none;color:#C9C2B4;font-size:20px;line-height:1;}
+/* 子页返回 */
+.subhead{font-size:12.5px;color:var(--mute);padding:2px 2px 10px;cursor:pointer;}
+/* 详情页：七步进度 */
+.steps7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.st7{border:1px solid var(--line);border-radius:10px;padding:8px 1px 7px;text-align:center;cursor:pointer;background:#FDFCF9;}
+.st7 b{display:block;width:19px;height:19px;line-height:19px;border-radius:50%;margin:0 auto 5px;
+  font-size:10px;font-weight:700;background:#E7E1D4;color:#8B8474;}
+.st7.done b{background:var(--deep);color:#fff;}
+.st7 span{display:block;font-size:9.5px;color:var(--mute);line-height:1.2;}
+.st7.done span{color:var(--deep);}
+.st7:active{background:#F4F8F5;}
 .fold summary{font-size:14px;font-weight:700;color:var(--deep);cursor:pointer;outline:none;list-style:none;}
 .fold summary::-webkit-details-marker{display:none;}
 .fold summary::after{content:'展开';float:right;font-size:11px;font-weight:500;color:var(--mute);}
@@ -476,8 +486,7 @@ table.plantb tbody tr:active td{background:var(--soft);}
       <button data-view="field">现场</button>
       <button data-view="calc">算账</button>
       <button data-view="deal">交易</button>
-      <button data-view="guide">流程</button>
-      <button data-view="settings">设置</button>
+      <button data-view="settings">我的</button>
     </nav>
   </div>
 </header>
@@ -491,7 +500,7 @@ table.plantb tbody tr:active td{background:var(--soft);}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const SCHEMA      = 6;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
@@ -1605,25 +1614,29 @@ function render(){
     updateResult();
   }
   else if(view==='compare'){app.innerHTML=vwCompare();fb.style.display='none';}
-  else if(view==='guide'){app.innerHTML=vwGuide();fb.style.display='none';}
+  else if(view==='upgrade'){app.innerHTML=vwUpgrade();fb.style.display='none';
+    setTimeout(()=>paintVer(),60);
+  }
   else if(view==='field'){app.innerHTML=vwField();fb.style.display='none';}
   else if(view==='calc'){app.innerHTML=vwCalc();fb.style.display='none';}
   else if(view==='deal'){app.innerHTML=vwDeal();fb.style.display='none';}
-  else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';}
-  else if(view==='backup'){app.innerHTML=vwBackup();fb.style.display='block';
-    document.getElementById('footinner').innerHTML=`<button class="btn ghost" onclick="go('settings')">返回设置</button>`;
+  else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';
+    // 进「我的」时静默查一次版本（6 小时内不重复），好让状态行是准的
     setTimeout(()=>{
       const last=Number(localStorage.getItem('wh_house_assist_lastcheck')||0);
-      if(upd.state==='idle' && Date.now()-last>6*3600*1000) checkUpdate();
-      else paintVer();
-    },60);
+      if(upd.state==='idle' && Date.now()-last>6*3600*1000) checkUpdate(); else paintVerState();
+    },300);
+  }
+  else if(view==='backup'){app.innerHTML=vwBackup();fb.style.display='block';
+    document.getElementById('footinner').innerHTML=`<button class="btn ghost" onclick="go('settings')">返回我的</button>`;
   }
   window.scrollTo(0,0);
 }
 function go(v){
   view=v;
-  // 详情归“房源”、备份归“设置”、对比归“房源”，保证导航始终有一项高亮
-  const tab = v==='detail' ? 'list' : (v==='compare' ? 'list' : (v==='backup' ? 'settings' : v));
+  // 详情与对比归“房源”，备份与升级归“我的”，保证导航永远有一项高亮
+  const tab = (v==='detail'||v==='compare') ? 'list'
+            : (v==='backup'||v==='upgrade') ? 'settings' : v;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===tab));
   render();
 }
@@ -1644,6 +1657,7 @@ function vwList(){
     const unitTxt=c.unit?Math.round(c.unit).toLocaleString('zh-CN')+' 元/㎡':'—';
     const downTxt=c.d.r===null?'不可贷':(c.d.r*100)+'%';
     const nn=needCount(h,c);
+    const qAsk=FIELD_QUICK.filter(it=>h.field&&h.field[it.k]).length;
     const nbadge = nn.no>0 ? `<span class="badge bad">${nn.no} 项不达标</span>`
                  : (nn.ok===nn.tot ? `<span class="badge ok">需求全达标</span>` : '');
     return `<div class="hcard" data-st="${esc(h.status||'待看')}" onclick="openHouse('${h.id}')">
@@ -1653,7 +1667,7 @@ function vwList(){
       </div>
       <div class="hc-sub">${esc(h.area||'—')} ㎡ · ${esc(h.layout||'—')} · ${esc(h.floor||'—')}层/${esc(h.totalFloors||'—')}层 · ${esc(h.orient||'—')}</div>
       <div class="hc-price">${h.total?wan(nv(h.total)):'—'}<span> 万</span></div>
-      <div class="hc-sub">${unitTxt} · 房龄 ${c.age} 年</div>
+      <div class="hc-sub">${unitTxt} · 房龄 ${c.age} 年${qAsk?` · <b style="color:var(--deep);font-weight:600;">已问 ${qAsk}/${FIELD_QUICK.length}</b>`:''}</div>
       <div class="hc-metrics">
         <div class="metric"><i>首付</i><b class="${c.d.tier>=2?'warn':''}">${downTxt}</b></div>
         <div class="metric"><i>可贷年限</i><b class="${c.years<15?'warn':''}">${c.years} 年</b></div>
@@ -1708,22 +1722,8 @@ function vwDetail(){
   <div id="alerts"></div>
   <div class="result" id="result"></div>
 
-  <div class="panel" style="margin-top:14px;">
-    <h3>公积金还款方案</h3>
-    <p class="hint" style="margin:0 0 12px;">
-      填「每月公积金入账」，系统会在月供不超过它的方案里，挑总利息最低的那个。年限也能手动改。
-    </p>
-    <div class="form">
-      <div class="field"><label>每月公积金入账（元）</label>
-        <input type="number" data-s="fundMonthly" value="${nv(S.settings.fundMonthly,0)}" placeholder="个人+单位合计"></div>
-      <div class="field"><label>公积金账户余额（元）</label>
-        <input type="number" data-s="fundBalance" value="${nv(S.settings.fundBalance,0)}" placeholder="0"></div>
-      <div class="field full"><label>贷款年限（年）${c0.maxYears>0?'· 最长 '+c0.maxYears+' 年':''}</label>
-        <input type="number" data-f="loanYears" min="1" max="${c0.maxYears||30}"
-               value="${h.loanYears??''}" placeholder="留空 = 按上限自动"></div>
-    </div>
-    <div id="planResult"></div>
-  </div>
+  ${stepper(h)}
+
 
   <div class="panel">
     <h3>房源基本信息</h3>
@@ -1789,8 +1789,16 @@ function vwDetail(){
   <div class="panel">
     <h3>备注</h3>
     <div class="field full"><textarea data-f="notes" placeholder="房东卖房原因、看房感受、邻居反馈、中介说的话……">${esc(h.notes)}</textarea></div>
-  </div>`;
-}
+  </div>
+
+  <div class="panel nxt" style="margin-top:14px;">
+    <h3 style="border:none;padding-bottom:0;margin-bottom:6px;">算钱、挑贷款，都在「算账」页</h3>
+    <p style="font-size:12.5px;color:var(--mute);line-height:1.78;margin:0 0 12px;">
+      这一页只存这套房的档案：基本信息、核验清单、需求体检、砍价和议价记录。一次性现金、税费明细、年限与总利息对比，去算账页看，那边能边改边算。
+    </p>
+    <button class="btn wide" onclick="goCalc('${h.id}')">去算这套的账 ›</button>
+  </div>
+`;}
 
 /* ---------- 结果面板 ---------- */
 function updateResult(){
@@ -2276,72 +2284,68 @@ function vwDeal(){
   return seg + (dealTab==='sign'?vwSign():dealTab==='trade'?vwTrade():vwHandover());
 }
 
-function vwGuide(){
-  const h=(fhid&&getHouse(fhid))||S.houses[0]||null;
+/* ========== 这套走到哪（详情页顶部） ========== */
+function stepper(h){
   const allD=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
-  const q=h?FIELD_QUICK.filter(it=>h.field&&h.field[it.k]).length:0;
-  const d=h?FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>h.field&&h.field[it.k]).length,0):0;
+  const q=FIELD_QUICK.filter(it=>h.field&&h.field[it.k]).length;
+  const d=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>h.field&&h.field[it.k]).length,0);
   const sg=SIGN_ITEMS.filter(it=>S.guide[it.k]).length;
   const td=TRADE_ITEMS.filter(it=>S.guide[it.k]).length;
   const hd=HANDOVER_ITEMS.filter(it=>S.guide[it.k]).length;
-
-  const road=[
-    {n:'01',t:'看房时问',s:'站在房子里问的 '+FIELD_QUICK.length+' 句，问完就能判断值不值得往下走',
-     p:h?`已问 ${q}/${FIELD_QUICK.length}`:'先录一套房源', a:"go('field')", k:'现场'},
-    {n:'02',t:'看中后细查',s:'产权、房龄、税费、学位、房屋本体，逐项要凭证',
-     p:h?`已核 ${d}/${allD}`:'先录一套房源', a:"go('field');setFieldMode('deep')", k:'现场'},
-    {n:'03',t:'这套要花多少钱',s:'首付、契税、增值税、中介费、装修，算成一次性现金',
-     p:h&&(nv(h.total,0)||nv(h.dealPrice,0))?'可以直接算':'先填总价', a:"goCalcFromField()", k:'算账'},
-    {n:'04',t:'贷款怎么最省',s:'按月供不超公积金挑年限和还款方式，再算提前还款',
-     p:nv(S.settings.fundMonthly,0)>0?'已填公积金月缴存':'填月缴存额后更准', a:"go('calc');setCalcTab('loan')", k:'算账'},
-    {n:'05',t:'签约',s:'定金、四段保命条款、户口与尾款',
-     p:`已勾 ${sg}/${SIGN_ITEMS.length}`, a:"go('deal');setDealTab('sign')", k:'交易'},
-    {n:'06',t:'过户与放款',s:'网签、资金监管、过户前申请贷款、抵押登记',
-     p:`已勾 ${td}/${TRADE_ITEMS.length}`, a:"go('deal');setDealTab('trade')", k:'交易'},
-    {n:'07',t:'交房',s:'抄表、结清证明、户口迁出、尾款结清',
-     p:`已勾 ${hd}/${HANDOVER_ITEMS.length}`, a:"go('deal');setDealTab('hand')", k:'交易'}
+  const id="'"+h.id+"'";
+  const cells=[
+    {t:'看房', on:q>0,                 a:`goField(${id})`},
+    {t:'细查', on:d>0,                 a:`goFieldDeep(${id})`},
+    {t:'算账', on:nv(h.dealPrice,0)>0, a:`goCalc(${id})`},
+    {t:'贷款', on:nv(S.settings.fundMonthly,0)>0, a:`goCalcLoan(${id})`},
+    {t:'签约', on:sg>0,                a:`goDeal(${id},'sign')`},
+    {t:'过户', on:td>0,                a:`goDeal(${id},'trade')`},
+    {t:'交房', on:hd>0,                a:`goDeal(${id},'hand')`}
   ];
+  return `<div class="panel" style="padding:14px 14px 12px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:8px;">
+      <b style="font-size:13.5px;color:var(--deep);">这套走到哪</b>
+      <span style="font-size:11px;color:var(--mute);flex:none;">已问 ${q}/${FIELD_QUICK.length} · 已核 ${d}/${allD}</span>
+    </div>
+    <div class="steps7">
+      ${cells.map((c,i)=>`<div class="st7 ${c.on?'done':''}" onclick="event.stopPropagation();${c.a}">
+        <b>${i+1}</b><span>${c.t}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
 
-  return `
+/* 页面跳转都带上具体房源，避免跳到另一套上 */
+function goField(id){ if(id){fhid=id;curId=id;} fieldMode='quick'; go('field'); }
+function goFieldDeep(id){ if(id){fhid=id;curId=id;} fieldMode='deep'; go('field'); }
+function goCalc(id){ if(id){chid=id;curId=id;} calcTab='cost'; go('calc'); }
+function goCalcLoan(id){ if(id){chid=id;curId=id;} calcTab='loan'; go('calc'); }
+function goDeal(id,tab){ if(id){curId=id;} dealTab=tab||'sign'; go('deal'); }
+
+/* ========== 版本与升级（从「我的」进） ========== */
+function vwUpgrade(){
+  return `<div class="subhead" onclick="go('settings')">‹ 我的</div>
   <div class="panel">
-    <h3 style="border:none;padding-bottom:0;margin-bottom:4px;">七步走完，一套房到手</h3>
-    <p class="hint" style="margin:0 0 4px;">顺序错了最贵的两种结果：贷款批不下来，或钱付了过不了户。</p>
-  </div>
-  <div class="roadwrap">
-    ${road.map(r=>`
-      <div class="road" onclick="${r.a}">
-        <div class="rn">${r.n}</div>
-        <div class="rb">
-          <b>${r.t}<span class="rk">${r.k}</span></b>
-          <span>${r.s}</span>
-          <i>${r.p}</i>
-        </div>
-        <div class="ra">›</div>
-      </div>`).join('')}
-  </div>
-
-  <div class="panel" style="background:var(--soft);border-style:dashed;">
-    <h3 style="border:none;padding-bottom:0;margin-bottom:8px;">三步最容易做错</h3>
-    <p style="font-size:13px;line-height:1.95;margin:0;">
-      <b>定金付太早。</b>贷款预审没做就付定金，一旦额度不够，定金就变成“违约”。<br>
-      <b>先过户后申请。</b>芜湖要求二手房在过户前提交公积金申请，顺序反了这条路直接断。<br>
-      <b>尾款付太早。</b>户口没迁、费用没结清就付完尾款，后面只能靠对方良心。
+    <h3>版本与升级</h3>
+    <div class="verline">
+      <span>当前版本 <b>v${APP_VERSION}</b></span>
+      <button class="mini" onclick="checkUpdate()">检查更新</button>
+    </div>
+    <div id="verBox"></div>
+    <p class="hint" style="margin:12px 0 0;">
+      点「检查更新」去 GitHub 读最新版本号。有新版时，安卓端直接下载并调起安装，网页端跳到下载页。<br>
+      <b>升级不会清数据</b>：房源、勾选、议价记录都存在本机，只有数据格式变化时才自动迁移，迁移前另存一份原文件。
     </p>
   </div>
 
-  <details class="panel fold">
-    <summary>全流程 31 项自查清单（按阶段）</summary>
-    ${GUIDE.map(g=>`
-      <div style="margin-top:14px;">
-        <div style="font-size:12.5px;font-weight:700;color:var(--deep);margin-bottom:6px;">${g.t}</div>
-        ${g.items.map(([k,t,d])=>`
-          <div class="chk ${S.guide[k]?'done':''}" data-gk="${k}">
-            <div class="tick" onclick="event.stopPropagation();tickGuide('${k}')">${S.guide[k]?'✓':''}</div>
-            <div class="body"><b>${t}</b><p>${d}</p></div>
-          </div>`).join('')}
-      </div>`).join('')}
-  </details>`;
+  <div class="panel" style="background:var(--soft);border-style:dashed;">
+    <h3 style="border:none;padding-bottom:0;margin-bottom:8px;">升级之前，先导出一份</h3>
+    <p style="font-size:13px;line-height:1.9;margin:0 0 12px;">
+      升级本身不动数据，但万一装坏了、装不上、要退回旧版，只有备份能把记录捞回来。花十秒导一次，比事后重建便宜得多。
+    </p>
+    <button class="btn ghost" onclick="go('backup')">去备份 ›</button>
+  </div>`;
 }
+
 function tickGuide(k){
   S.guide[k]=!S.guide[k];save();
   const el=document.querySelector('.chk[data-gk="'+k+'"]');
@@ -2369,48 +2373,85 @@ function refreshStepCnt(){
 /* ---------- 设置 ---------- */
 function vwSettings(){
   const s=S.settings;
+  const lastBk = S.lastBackupAt ? ago(S.lastBackupAt)+'导出' : '还没导出过';
+  const verTxt = upd.state==='ready' ? `有新版本 v${upd.latest}`
+               : upd.state==='latest' ? '已是最新'
+               : upd.state==='checking' ? '检查中…'
+               : '可以检查更新';
+  const verStyle = upd.state==='ready' ? ' style="color:var(--brick);font-weight:600;"' : '';
+
   return `<div class="panel">
-    <h3>测算参数</h3>
+    <h3>我的情况</h3>
+    <p class="hint" style="margin:-8px 0 12px;">这 6 个数一改，算账页的首付、月供、缺口立刻跟着变。</p>
     <div class="form">
       <div class="field"><label>我的年龄</label><input type="number" data-s="age" value="${s.age}"></div>
-      <div class="field"><label>法定退休年龄</label><input type="number" data-s="retire" value="${s.retire}"></div>
-      <div class="field"><label>公积金贷款年利率（%）</label><input type="number" step="0.05" data-s="rate" value="${s.rate}"></div>
       <div class="field"><label>贷款人</label>
         <select data-s="couple">
-          <option value="0" ${!s.couple?'selected':''}>单人（额度上限 ${s.capSingle} 万）</option>
-          <option value="1" ${s.couple?'selected':''}>夫妻双方（上限 ${s.capCouple} 万）</option>
+          <option value="0" ${!s.couple?'selected':''}>单人 · 上限 ${s.capSingle} 万</option>
+          <option value="1" ${s.couple?'selected':''}>夫妻 · 上限 ${s.capCouple} 万</option>
         </select>
       </div>
+      <div class="field"><label>每月公积金入账（元）</label><input type="number" data-s="fundMonthly" value="${nv(s.fundMonthly,0)}" placeholder="个人+单位"></div>
+      <div class="field"><label>公积金账户余额（元）</label><input type="number" data-s="fundBalance" value="${nv(s.fundBalance,0)}" placeholder="0"></div>
+      <div class="field"><label>购房预算上限（元）</label><input type="number" step="10000" data-s="budget" value="${nv(s.budget,0)}" placeholder="280000"></div>
+      <div class="field"><label>手头可动用现金（元）</label><input type="number" step="10000" data-s="cash" value="${nv(s.cash,0)}" placeholder="首付+税费能拿出来多少"></div>
+    </div>
+    <p class="hint" style="margin:12px 0 0;">
+      年龄和贷款人决定「能贷几年、能贷多少」；预算上限用于核心需求里自动判断这套砍完能不能进预算；手头现金决定算账页的缺口提示（超过它，就是买不起或者要借）。
+    </p>
+  </div>
+
+  <div class="panel">
+    <h3>数据与版本</h3>
+    <div class="navrow" onclick="go('backup')">
+      <div class="nr-b"><b>备份与恢复</b><i>${S.houses.length} 套房源 · ${lastBk}</i></div>
+      <span class="nr-a">›</span>
+    </div>
+    <div class="navrow" onclick="go('upgrade')">
+      <div class="nr-b"><b>版本与升级</b><i>v${APP_VERSION} · <span id="verState"${verStyle}>${verTxt}</span></i></div>
+      <span class="nr-a">›</span>
+    </div>
+    <p class="hint" style="margin:12px 0 0;">
+      全部存在这台手机上，不上传任何服务器。换手机、重装、清缓存之前先导出一次，发到新手机上导入。
+    </p>
+  </div>
+
+  <details class="panel fold">
+    <summary>政策参数（默认值可用，一般不用改）</summary>
+    <div class="form" style="margin-top:14px;">
+      <div class="field"><label>公积金贷款年利率（%）</label><input type="number" step="0.05" data-s="rate" value="${s.rate}"></div>
+      <div class="field"><label>法定退休年龄</label><input type="number" data-s="retire" value="${s.retire}"></div>
       <div class="field"><label>单人额度上限（万）</label><input type="number" data-s="capSingle" value="${s.capSingle}"></div>
       <div class="field"><label>夫妻额度上限（万）</label><input type="number" data-s="capCouple" value="${s.capCouple}"></div>
       <div class="field"><label>中介费率（%）</label><input type="number" step="0.1" data-s="agentRate" value="${s.agentRate}"></div>
       <div class="field"><label>维修基金比例（%）</label><input type="number" step="0.1" data-s="fundRate" value="${s.fundRate}"></div>
-      <div class="field"><label>每月公积金入账（元）</label><input type="number" data-s="fundMonthly" value="${nv(s.fundMonthly,0)}" placeholder="个人+单位"></div>
-      <div class="field"><label>公积金账户余额（元）</label><input type="number" data-s="fundBalance" value="${nv(s.fundBalance,0)}"></div>
-      <div class="field"><label>购房预算上限（元）</label><input type="number" step="10000" data-s="budget" value="${nv(s.budget,0)}" placeholder="280000"></div>
-      <div class="field"><label>手头可动用现金（元）</label><input type="number" step="10000" data-s="cash" value="${nv(s.cash,0)}" placeholder="首付+税费能拿出来多少"></div>
     </div>
-    <p class="hint">契税按芜湖口径自动计算：首套 90㎡ 以下 1%、以上 1.5%；二套 90㎡ 以下 1%、以上 2%。<br>
-    「手头可动用现金」只用于算账页的缺口判断：超过这个数，说明这套买不起或要借。留空按 0 处理。<br>
-    房龄档位：≤10 年首付 20%；11–20 年 40%；21–30 年 50%；超 30 年不予贷款。贷款年限上限取「30−房龄」与「退休后 5 年−年龄」的较小值，可在房源详情里手动调低。<br>
-    每月公积金入账与账户余额用于详情页的还款方案测算：系统在「月供不超过公积金入账」的方案里，挑总利息最低的年限和还款方式。<br>
-    预算上限用于「核心需求体检」里自动判断这套房砍完能不能进预算（挂牌价 ×0.9 ≤ 上限）。</p>
-  </div>
-
-  <div class="panel">
-    <h3>数据与备份</h3>
-    <p style="font-size:13px;line-height:1.8;color:var(--mute);margin:0 0 12px;">
-      全部存在本机。换手机、重装、清缓存之前，先导出一次，发到新手机上导入。
+    <p class="hint" style="margin:12px 0 0;">
+      契税自动算，不用填：首套 90㎡ 以下 1%、以上 1.5%；二套 90㎡ 以下 1%、以上 2%；三套及以上 3%。<br>
+      房龄档位：≤10 年首付 20%；11–20 年 40%；21–30 年 50%；超 30 年不予贷款。贷款年限取「30−房龄」与「退休后 5 年−年龄」的较小值，可在详情页手动调低。
     </p>
-    <div class="stat4" style="margin-bottom:14px;">
-      <div><b>${S.houses.length}</b><span>套房源</span></div>
-      <div><b>${ago(S.lastBackupAt)}</b><span>上次导出</span></div>
-    </div>
-    <div class="btnrow">
-      <button class="btn" onclick="go('backup')">备份与恢复</button>
-      <button class="btn ghost" onclick="exportJSON()">快速导出</button>
-    </div>
-    <p class="hint" style="margin:12px 0 0;">版本 ${APP_VERSION} · 数据格式 v${SCHEMA}</p>
+  </details>
+
+  <details class="panel fold">
+    <summary>全流程 31 项自查清单</summary>
+    ${GUIDE.map(g=>`
+      <div style="margin-top:14px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--deep);margin-bottom:6px;">${g.t}</div>
+        ${g.items.map(([k,t,d])=>`
+          <div class="chk ${S.guide[k]?'done':''}" data-gk="${k}">
+            <div class="tick" onclick="event.stopPropagation();tickGuide('${k}')">${S.guide[k]?'✓':''}</div>
+            <div class="body"><b>${t}</b><p>${d}</p></div>
+          </div>`).join('')}
+      </div>`).join('')}
+  </details>
+
+  <div class="panel" style="background:var(--soft);border-style:dashed;">
+    <h3 style="border:none;padding-bottom:0;margin-bottom:8px;">三步最容易做错</h3>
+    <p style="font-size:13px;line-height:1.95;margin:0;">
+      <b>定金付太早。</b>贷款预审没做就付定金，一旦额度不够，定金就变成“违约”。<br>
+      <b>先过户后申请。</b>芜湖要求二手房在过户前提交公积金申请，顺序反了这条路直接断。<br>
+      <b>尾款付太早。</b>户口没迁、费用没结清就付完尾款，后面只能靠对方良心。
+    </p>
   </div>
 
   <div class="panel">
@@ -2421,6 +2462,7 @@ function vwSettings(){
     </p>
   </div>`;
 }
+
 document.addEventListener('input',e=>{
   const k=e.target.dataset.s; if(!k)return;
   const s=S.settings;
@@ -2743,7 +2785,19 @@ function updateLastSeen(){
   try{ localStorage.setItem('wh_house_assist_lastcheck', String(Date.now())); }catch(e){}
 }
 
+function paintVerState(){
+  const el=document.getElementById('verState'); if(!el) return;
+  const st=upd.state;
+  el.textContent = st==='ready' ? `有新版本 v${upd.latest}`
+                : st==='latest' ? '已是最新'
+                : st==='checking' ? '检查中…'
+                : st==='error' ? '检查失败，点开重试' : '可以检查更新';
+  el.style.color = st==='ready' ? 'var(--brick)' : '';
+  el.style.fontWeight = st==='ready' ? '600' : '';
+}
+
 function paintVer(onlyProgress){
+  paintVerState();
   const box=document.getElementById('verBox');
   if(!box) return;
 
@@ -2833,7 +2887,7 @@ function vwBackup(){
       </div>
     </div>` : '';
 
-  return `
+  return `<div class="subhead" onclick="go('settings')">‹ 我的</div>
   <div class="panel">
     <h3>这台手机上的数据</h3>
     <div class="stat4">
@@ -2886,15 +2940,6 @@ function vwBackup(){
       应用每隔几分钟自动留一份，最多保留 3 份。误删、误改、数据异常时可以用它回退。
     </p>
     ${snapHtml}
-  </div>
-
-  <div class="panel">
-    <h3>版本与升级</h3>
-    <div class="verline">
-      <span>当前版本 <b>v${APP_VERSION}</b></span>
-      <button class="mini" onclick="checkUpdate()">检查更新</button>
-    </div>
-    <div id="verBox"></div>
   </div>
 
   <div class="panel">
