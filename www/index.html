@@ -303,6 +303,39 @@ table.plantb tbody tr:active td{background:var(--soft);}
 .tag.best{background:var(--green);color:#fff;}
 .tag.ok{background:#E6F0E9;color:var(--green);}
 .tag.no{background:#FBEDE8;color:var(--brick);}
+/* 现场手册 */
+.seg{display:flex;background:var(--soft);border-radius:9px;padding:3px;gap:3px;margin-bottom:16px;}
+.seg button{flex:1;padding:8px 6px;font-size:12.5px;border-radius:7px;color:var(--mute);font-weight:600;}
+.seg button.on{background:#fff;color:var(--deep);box-shadow:0 1px 3px rgba(31,61,53,.13);}
+.fq{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid #F2EEE5;align-items:flex-start;}
+.fq:last-child{border-bottom:none;}
+.fq .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);
+  font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:1px;}
+.fq.done .no{background:var(--green);color:#fff;}
+.fq .q{font-size:13.5px;font-weight:600;line-height:1.55;}
+.fq .listen{font-size:11.8px;color:var(--mute);line-height:1.7;margin-top:4px;}
+.fq .listen b{color:var(--brick);font-weight:600;}
+.tick2{flex:none;width:19px;height:19px;border-radius:5px;border:1.5px solid #C9C2B3;background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;margin-top:2px;cursor:pointer;}
+.fq.done .tick2,.fd.done .tick2{background:var(--green);border-color:var(--green);color:#fff;}
+.fg{margin-top:18px;}
+.fg .gt{font-size:12.5px;color:var(--mute);letter-spacing:1px;padding-bottom:6px;border-bottom:1px dashed var(--line);}
+.fd{padding:11px 0;border-bottom:1px solid #F2EEE5;}
+.fd:last-child{border-bottom:none;}
+.fd .q{font-size:13.2px;font-weight:600;line-height:1.55;}
+.fd.done .q{color:var(--mute);}
+.fd .kv{font-size:11.8px;color:#45544D;line-height:1.7;margin-top:5px;}
+.fd .kv i{font-style:normal;color:var(--mute);}
+.who{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600;white-space:nowrap;margin-top:6px;}
+.who.agent{background:#E6F1EB;color:var(--green);}
+.who.with{background:#FAF0DC;color:var(--amber);}
+.who.self{background:#FBEAE5;color:var(--brick);}
+.fwelg{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F2EEE5;}
+.fwelg:last-child{border-bottom:none;}
+.fwelg .who{margin-top:1px;flex:none;}
+.fwelg .tx{font-size:12px;color:var(--mute);line-height:1.65;}
+.fwelg .tx b{color:var(--deep);}
+
 /* 核心需求体检 */
 .need-group{margin-top:16px;}
 .need-t{font-size:12px;letter-spacing:1px;color:var(--mute);margin:0 0 6px;padding-bottom:5px;border-bottom:1px dashed var(--line);}
@@ -389,10 +422,11 @@ table.plantb tbody tr:active td{background:var(--soft);}
       </div>
     </div>
     <nav id="tabs">
-      <button data-view="list" class="on">房源库</button>
-      <button data-view="compare">横向对比</button>
-      <button data-view="guide">流程清单</button>
-      <button data-view="settings">参数设置</button>
+      <button data-view="list" class="on">房源</button>
+      <button data-view="compare">对比</button>
+      <button data-view="guide">流程</button>
+      <button data-view="field">现场</button>
+      <button data-view="settings">设置</button>
     </nav>
   </div>
 </header>
@@ -406,8 +440,8 @@ table.plantb tbody tr:active td{background:var(--soft);}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.4.0';
-const SCHEMA      = 4;
+const APP_VERSION = '1.5.0';
+const SCHEMA      = 5;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
 const LS_SNAP = 'wh_house_assist_snap'; // 自动快照（最近 3 份）
@@ -441,12 +475,13 @@ function normalizeHouse(h){
   const base={id:'',community:'',area:'',total:'',layout:'',floor:'',totalFloors:'',
     orient:'',buildYear:'',fee:'',status:'待看',houseCount:1,listingDate:'',agent:'',
     notes:'',target:'',checks:{},offers:[],loanYears:'',repay:'',
-    needs:{},bargain:{},rent:'',createdAt:0,updatedAt:0};
+    needs:{},bargain:{},rent:'',field:{},createdAt:0,updatedAt:0};
   const o=Object.assign(base,h||{});
   if(!o.id) o.id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(!o.checks||typeof o.checks!=='object') o.checks={};
   if(!o.needs||typeof o.needs!=='object') o.needs={};
   if(!o.bargain||typeof o.bargain!=='object') o.bargain={};
+  if(!o.field||typeof o.field!=='object') o.field={};
   if(!Array.isArray(o.offers)) o.offers=[];
   if(!STATUS.includes(o.status)) o.status='待看';
   if(!o.createdAt) o.createdAt=Date.now();
@@ -485,6 +520,13 @@ function migrate(d){
         if(!hh.needs||typeof hh.needs!=='object') hh.needs={};
         if(!hh.bargain||typeof hh.bargain!=='object') hh.bargain={};
         if(hh.rent===undefined) hh.rent='';
+        return hh;
+      });
+      return st;
+    },
+    5: st=>{                                   // 1.5.0：现场手册勾选
+      st.houses=(st.houses||[]).map(hh=>{
+        if(!hh.field||typeof hh.field!=='object') hh.field={};
         return hh;
       });
       return st;
@@ -1214,6 +1256,260 @@ function syncPanels(h,c){
   const bs=document.getElementById('barSum'); if(bs) bs.innerHTML=barSumHtml(h);
 }
 
+/* ========== 现场手册 ========== */
+const WHO={agent:'交中介',with:'需陪同',self:'自己核'};
+
+/* 阶段一：站在门口就能问，问完判断值不值得细查 */
+const FIELD_QUICK=[
+  {k:'fq1',q:'这套挂多久了？降过价吗？',
+   listen:'挂 6 个月以上、降过两次，可以往下压；刚挂一周就催你定，多半是试探。'},
+  {k:'fq2',q:'为什么卖？是换房还是别的原因？',
+   listen:'换房已下定＝真急；继承、离婚析产＝共有人多、税费可能高；“投资到期”基本都是套话。'},
+  {k:'fq3',q:'满两年了吗？是家里唯一一套吗？',
+   listen:'不满二多 5% 增值税，不唯一多 1% 个税。这两条是硬筹码，值好几万。'},
+  {k:'fq4',q:'房本上写的是哪一年竣工？',
+   listen:'不是交房年。房龄决定首付是 20%、40% 还是 50%，也决定能贷几年。'},
+  {k:'fq5',q:'还有贷款吗？剩多少？什么时候能解押？',
+   listen:'要你拿首付去帮他解押的，风险最大。正常是卖方自筹，或者走带押过户。'},
+  {k:'fq6',q:'物业费多少一平？欠到几月了？',
+   listen:'欠费最后容易算到你头上。物业费高、服务差的小区，租金也涨不上去。'},
+  {k:'fq7',q:'这栋楼几部电梯？几梯几户？坏过没有？',
+   listen:'单梯配 18 层以上，早高峰是灾难。老电梯还要问维修基金还剩多少。'},
+  {k:'fq8',q:'装修哪年做的？家电哪些能留下？',
+   listen:'5 年内、厨卫没动过才算“能直租”。全带走的话，自己配一套要两万起。'},
+  {k:'fq9',q:'楼总共几层？这套在第几层？',
+   listen:'顶楼怕漏、一楼怕潮、设备层怕吵。同一栋楼里，楼层差价就是砍价依据。'},
+  {k:'fq10',q:'这房子现在能租多少？好不好租？',
+   listen:'月租 ×12 ÷ 总价低于 3.5%，当投资买就不划算——这是唯一能用数字杀掉一套房的指标。'},
+  {k:'fq11',q:'户口迁走了吗？学位这几年用过吗？',
+   listen:'学位占用对自用是硬伤；户口不迁，就留尾款压着，迁完再付。'},
+  {k:'fq12',q:'有没有漏过水、返过潮？修过吗？',
+   listen:'问“修过没有”比问“漏不漏”有效，人容易顺着说。再问一句“哪年修的、谁修的”。'}
+];
+
+/* 阶段二：看中了再逐项落地，每项都写清怎么核、谁能替你做 */
+const FIELD_DEEP=[
+  {g:'① 产权与产证（最重要，一条不过就放弃）',items:[
+    {k:'fd1',q:'产证原件看一下，共有人都同意卖吗？',
+     check:'看原件，核对权利人与身份证；同步拉《不动产登记查询单》，查抵押、查封、异议、居住权。',
+     out:'产证正页与附记页照片、3 日内查询单',who:'with'},
+    {k:'fd2',q:'卖方本人能到场吗？不能的话委托书公证了吗？',
+     check:'核对委托事项是否含“出售”和“收款”，委托人身份与产证权利人是否一致。',
+     out:'公证书复印件、受托人身份证',who:'with'},
+    {k:'fd3',q:'有没有给谁设过居住权？现在有人住、有租约吗？',
+     check:'看查询单的“居住权”和“租赁备案”栏；有租约要拿到承租人放弃优先购买权的书面文件。',
+     out:'查询单、放弃优先购买权声明',who:'self'}
+  ]},
+  {g:'② 土地与房龄（直接决定首付和年限）',items:[
+    {k:'fd4',q:'土地是出让还是划拨？使用期限到哪年？',
+     check:'看产证「权利性质」「使用期限」两栏。划拨地要算补缴出让金，几千到几万。',
+     out:'产证对应页面照片',who:'self'},
+    {k:'fd5',q:'竣工日期具体是哪一天？',
+     check:'以产证「竣工日期」为准，不是挂牌页写的小区交付年份，两者常差 1–2 年。',
+     out:'产证竣工日期照片',who:'self'}
+  ]},
+  {g:'③ 税费条件（满二唯一，值两三万）',items:[
+    {k:'fd6',q:'契税票在不在？满二按哪个时间算？',
+     check:'满二看「契税完税时间」与「登记时间」孰先，不是看合同签订日。',
+     out:'契税完税证明、产证登记日期',who:'self'},
+    {k:'fd7',q:'您家庭在芜湖一共几套住房？',
+     check:'唯一要按家庭算：本人 + 配偶 + 未成年子女。带身份证去不动产中心查，中介转述不算。',
+     out:'家庭住房查询结果',who:'self'}
+  ]},
+  {g:'④ 贷款与解押（钱怎么解，比价格重要）',items:[
+    {k:'fd8',q:'贷款还剩多少？抵押权人是谁？几号能解押？',
+     check:'让卖方去贷款行打还款计划或结清试算；解押日期写进合同，逾期要约定违约责任。',
+     out:'还款计划表、合同解押条款',who:'agent'},
+    {k:'fd9',q:'这套能不能走带押过户？',
+     check:'芜湖已推行带押过户，符合条件不必先凑钱解押；问清银行和登记中心两边口径。',
+     out:'银行与登记中心的答复',who:'agent'}
+  ]},
+  {g:'⑤ 户口与学位（最容易在交房时翻脸）',items:[
+    {k:'fd10',q:'户口什么时候迁走？有没有挂靠的亲戚？',
+     check:'户口一般要产权人本人去派出所查；把迁出时限写进合同，留 1–2 万尾款。',
+     out:'户口承诺条款 + 尾款约定',who:'with'},
+    {k:'fd11',q:'学位这几年被用过吗？对口哪所学校？',
+     check:'去对口学校或教育局查占用；中介说“没用过”零成本，说错了也不赔。',
+     out:'学校或教育局的查询结果',who:'self'}
+  ]},
+  {g:'⑥ 费用结清（交房当天最容易扯皮）',items:[
+    {k:'fd12',q:'物业费、水电燃气、维修基金都结清了吗？',
+     check:'让物业开结清证明；过户当天再抄一次表、拍照，差额当场结。',
+     out:'结清证明、表底照片、维修基金凭证',who:'agent'}
+  ]},
+  {g:'⑦ 房屋本体（照片和报价单是你的刀）',items:[
+    {k:'fd13',q:'墙角、卫生间外墙、飘窗有没有渗水返潮？',
+     check:'雨后第二天看最准；摸柜子内侧、看窗角有没有发霉、天花板有没有起皮。',
+     out:'照片/视频 + 维修报价单',who:'self'},
+    {k:'fd14',q:'水压、下水、地漏反味怎么样？',
+     check:'同时开两个水龙头看水压；接一盆水倒进地漏闻味；冲马桶看回水。',
+     out:'现场视频',who:'self'},
+    {k:'fd15',q:'楼下邻居说过漏水吗？这栋楼修过什么？',
+     check:'直接敲楼下门问，比问卖方有效十倍；再去物业查维修记录。',
+     out:'邻居与物业的口头记录（写进备注）',who:'self'},
+    {k:'fd16',q:'有没有违建、加建、改过承重墙？',
+     check:'看天井、院子、阳光房、封阳台；有违建可能过不了户、贷不了款。',
+     out:'现场照片 + 物业确认',who:'self'}
+  ]},
+  {g:'⑧ 交易与合同（顺序错一步，最贵）',items:[
+    {k:'fd17',q:'首付走不走资金监管？网签价和计税价一致吗？',
+     check:'签《存量房交易结算资金托管协议》，钱进监管账户；两个价格不一致，贷款直接无效。',
+     out:'托管协议、网签合同',who:'agent'},
+    {k:'fd18',q:'贷款批不下来，定金退不退？',
+     check:'必须写进合同：因贷款未批或额度不足导致无法履约，买方有权解约、全额退定金，互不违约。',
+     out:'合同附加条款',who:'self'},
+    {k:'fd19',q:'首付什么时候进监管？过户前还是过户后？',
+     check:'顺序是：申请贷款 → 审批通过 → 首付进监管 → 过户 → 抵押 → 放款。芜湖要求过户前提交申请。',
+     out:'流程节点写进合同',who:'agent'}
+  ]}
+];
+
+function fieldText(h){
+  let out='【看房速问】'+((h&&h.community)?' · '+h.community:'')+'\n';
+  FIELD_QUICK.forEach((it,i)=>{ out+=(i+1)+'. '+it.q+'\n   听：'+it.listen+'\n'; });
+  out+='\n【看中后细查】\n';
+  FIELD_DEEP.forEach(g=>{
+    out+='\n'+g.g+'\n';
+    g.items.forEach(it=>{ out+='· '+it.q+'\n  怎么核：'+it.check+'\n  谁来做：'+WHO[it.who]+'\n'; });
+  });
+  out+='\n—— 钱不经中介手，口头承诺一律写进合同。\n';
+  return out;
+}
+
+let fhid=null, fieldMode='quick';
+
+function vwField(){
+  if(!S.houses.length){
+    return `<div class="empty">
+      <h3>先建一套房源</h3>
+      <p>现场清单会记在具体房源上，看房时勾一项、回来就知道哪套问到哪一步。</p>
+      <button class="btn" onclick="newHouse()">+ 新增房源</button>
+    </div>`;
+  }
+  if(!fhid || !getHouse(fhid)) fhid=S.houses[0].id;
+  const h=getHouse(fhid);
+  const doneQ=FIELD_QUICK.filter(it=>h.field&&h.field[it.k]).length;
+  const allDeep=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
+  const doneD=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(it=>h.field&&h.field[it.k]).length,0);
+  const total=FIELD_QUICK.length+allDeep, done=doneQ+doneD;
+  const pct=Math.round(done/total*100);
+
+  const opts=S.houses.map(x=>`<option value="${x.id}" ${x.id===fhid?'selected':''}>${esc(x.community||'未命名')}</option>`).join('');
+
+  const quick=FIELD_QUICK.map((it,i)=>{
+    const on=!!(h.field&&h.field[it.k]);
+    return `<div class="fq ${on?'done':''}" data-fk="${it.k}">
+      <div class="no" onclick="tickField('${it.k}')">${on?'✓':i+1}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="q">${it.q}</div>
+        <div class="listen"><b>听：</b>${it.listen}</div>
+      </div>
+      <div class="tick2" onclick="tickField('${it.k}')">${on?'✓':''}</div>
+    </div>`;
+  }).join('');
+
+  const deep=FIELD_DEEP.map(g=>`<div class="fg">
+    <div class="gt">${g.g}</div>
+    ${g.items.map(it=>{
+      const on=!!(h.field&&h.field[it.k]);
+      return `<div class="fd ${on?'done':''}" data-fk="${it.k}">
+        <div style="display:flex;gap:9px;align-items:flex-start;">
+          <div class="tick2" onclick="tickField('${it.k}')">${on?'✓':''}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="q">${it.q}</div>
+            <div class="kv"><i>怎么核：</i>${it.check}</div>
+            <div class="kv"><i>要拿到：</i>${it.out}</div>
+            <span class="who ${it.who}" onclick="tickField('${it.k}')">${WHO[it.who]}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`).join('');
+
+  return `<div class="panel" style="margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div class="field" style="min-width:150px;flex:1;">
+        <label>当前房源</label>
+        <select onchange="setFieldHouse(this.value)">${opts}</select>
+      </div>
+      <div style="text-align:right;">
+        <div id="fPctNum" style="font-size:26px;font-weight:700;color:var(--deep);font-variant-numeric:tabular-nums;line-height:1;">${pct}%</div>
+        <div style="font-size:11px;color:var(--mute);margin-top:3px;">已问 ${doneQ}/${FIELD_QUICK.length} · 已核 ${doneD}/${allDeep}</div>
+      </div>
+    </div>
+    <div style="height:5px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:12px;">
+      <div id="fPctBar" style="height:100%;width:${pct}%;background:var(--green);transition:width .3s;"></div>
+    </div>
+    <div class="btnrow" style="margin-top:13px;">
+      <button class="btn ghost half" onclick="copyFieldList()">复制全清单</button>
+      <button class="btn ghost half" onclick="resetField()">清空本套勾选</button>
+    </div>
+  </div>
+
+  <div class="seg">
+    <button class="${fieldMode==='quick'?'on':''}" onclick="setFieldMode('quick')">一、看房时问</button>
+    <button class="${fieldMode==='deep'?'on':''}" onclick="setFieldMode('deep')">二、看中后细查</button>
+  </div>
+
+  ${fieldMode==='quick'?`
+    <div class="panel">
+      <h3>站在门口就能问完的 12 句</h3>
+      <p class="hint" style="margin:-6px 0 8px;">边走边问，每句后面是“该听出什么”。问完还没被劝退，再进第二阶段。</p>
+      ${quick}
+      <p class="hint" style="margin:12px 0 0;">勾过的会变绿。别一次全问完，问到第 5、6 句时卖方就开始不耐烦了，先挑最影响钱的问。</p>
+    </div>`:`
+    <div class="panel">
+      <h3>看中之后的 19 项细查</h3>
+      <p class="hint" style="margin:-6px 0 12px;">每项都写了怎么核、要拿到什么、谁能替你做。绿标能交出去，黄标必须你亲眼，红标只能自己核。</p>
+      ${deep}
+      <div class="fg">
+        <div class="gt">谁能替你做</div>
+        <div class="fwelg"><span class="who agent">交中介</span><div class="tx"><b>跑腿、递件、约人、查欠费。</b>他能办，但拿回来的结果要你签字确认。</div></div>
+        <div class="fwelg"><span class="who with">需陪同</span><div class="tx"><b>查档、户口、学位、网签。</b>他约人或带你走流程，结果必须你亲眼看原件。</div></div>
+        <div class="fwelg"><span class="who self">自己核</span><div class="tx"><b>涉及钱和权的判断。</b>凶宅、漏水史、卖方动机、家庭套数，中介没有动力说真话。</div></div>
+      </div>
+      <p class="hint" style="margin:12px 0 0;">
+        三条底线：<b>钱不经中介手</b>（首付进监管账户）；<b>口头承诺一律落纸</b>（写进合同挂违约金）；<b>他越急你越慢</b>。
+      </p>
+    </div>`}`;
+}
+
+function setFieldHouse(id){ fhid=id; render(); }
+function setFieldMode(m){ fieldMode=m; render(); }
+function tickField(k){
+  const h=getHouse(fhid); if(!h) return;
+  h.field=h.field||{};
+  h.field[k]=!h.field[k];
+  save();
+  const el=document.querySelector('.fq[data-fk="'+k+'"], .fd[data-fk="'+k+'"]');
+  if(el){
+    const on=!!h.field[k];
+    el.classList.toggle('done', on);
+    const tk=el.querySelector('.tick2'); if(tk) tk.textContent= on?'✓':'';
+    const no=el.querySelector('.no'); if(no && on) no.textContent='✓';
+    if(no && !on){
+      const idx=FIELD_QUICK.findIndex(x=>x.k===k);
+      if(idx>=0) no.textContent=idx+1;
+    }
+  }
+  const doneQ=FIELD_QUICK.filter(x=>h.field[x.k]).length;
+  const allDeep=FIELD_DEEP.reduce((a,g)=>a+g.items.length,0);
+  const doneD=FIELD_DEEP.reduce((a,g)=>a+g.items.filter(x=>h.field[x.k]).length,0);
+  const total=FIELD_QUICK.length+allDeep, done=doneQ+doneD;
+  const pct=Math.round(done/total*100);
+  const bar=document.getElementById('fPctBar'); if(bar) bar.style.width=pct+'%';
+  const num=document.getElementById('fPctNum'); if(num) num.textContent=pct+'%';
+}
+function resetField(){
+  const h=getHouse(fhid); if(!h) return;
+  if(!confirm('清空这一套的现场勾选？房源本身不会删。')) return;
+  h.field={}; save(); render();
+}
+function copyFieldList(){
+  const h=getHouse(fhid);
+  copyText(fieldText(h));
+}
+
 /* ========== 视图 ========== */
 let view='list', curId=null, picked=new Set();
 
@@ -1229,6 +1525,7 @@ function render(){
   }
   else if(view==='compare'){app.innerHTML=vwCompare();fb.style.display='none';}
   else if(view==='guide'){app.innerHTML=vwGuide();fb.style.display='none';}
+  else if(view==='field'){app.innerHTML=vwField();fb.style.display='none';}
   else if(view==='settings'){app.innerHTML=vwSettings();fb.style.display='none';}
   else if(view==='backup'){app.innerHTML=vwBackup();fb.style.display='block';
     document.getElementById('footinner').innerHTML=`<button class="btn ghost" onclick="go('settings')">返回设置</button>`;

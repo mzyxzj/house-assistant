@@ -1,6 +1,6 @@
 /* 缓存策略：页面走 network-first（保证升级后立刻拿到新版），
    图标等静态资源走 cache-first。缓存名带版本号，换版自动清旧缓存。 */
-const CACHE = 'house-assist-v3';
+const CACHE = 'house-assist-v4';
 const ASSETS = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
