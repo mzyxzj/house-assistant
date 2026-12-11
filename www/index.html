@@ -440,7 +440,7 @@ table.plantb tbody tr:active td{background:var(--soft);}
    APP_VERSION：应用版本，每次发版改这里
    SCHEMA：数据格式版本，只有数据结构变了才 +1
    两者都写进存档，升级时用来判断要不要迁移、并自动留档。 */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const SCHEMA      = 5;
 
 const LS      = 'wh_house_assist_v1';   // 主存档：永远不换 key，升级才不丢
@@ -1263,6 +1263,8 @@ const WHO={agent:'交中介',with:'需陪同',self:'自己核'};
 const FIELD_QUICK=[
   {k:'fq1',q:'这套挂多久了？降过价吗？',
    listen:'挂 6 个月以上、降过两次，可以往下压；刚挂一周就催你定，多半是试探。'},
+  {k:'fq13',q:'这个小区最近三个月成交了几套？什么单价？',
+   listen:'让中介调平台成交记录，别让他估。成交单价 × 面积 ＝ 真实市值，和挂牌价的差额就是可砍空间；回“最近没成交”＝小区滞销，更好压。'},
   {k:'fq2',q:'为什么卖？是换房还是别的原因？',
    listen:'换房已下定＝真急；继承、离婚析产＝共有人多、税费可能高；“投资到期”基本都是套话。'},
   {k:'fq3',q:'满两年了吗？是家里唯一一套吗？',
@@ -1453,13 +1455,13 @@ function vwField(){
 
   ${fieldMode==='quick'?`
     <div class="panel">
-      <h3>站在门口就能问完的 12 句</h3>
+      <h3>站在门口就能问完的 ${FIELD_QUICK.length} 句</h3>
       <p class="hint" style="margin:-6px 0 8px;">边走边问，每句后面是“该听出什么”。问完还没被劝退，再进第二阶段。</p>
       ${quick}
       <p class="hint" style="margin:12px 0 0;">勾过的会变绿。别一次全问完，问到第 5、6 句时卖方就开始不耐烦了，先挑最影响钱的问。</p>
     </div>`:`
     <div class="panel">
-      <h3>看中之后的 19 项细查</h3>
+      <h3>看中之后的 ${allDeep} 项细查</h3>
       <p class="hint" style="margin:-6px 0 12px;">每项都写了怎么核、要拿到什么、谁能替你做。绿标能交出去，黄标必须你亲眼，红标只能自己核。</p>
       ${deep}
       <div class="fg">
