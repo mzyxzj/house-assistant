@@ -1635,8 +1635,8 @@ function fieldText(h){
   let out='【现场·按目的问】'+((h&&h.community)?' · '+h.community:'')+'\n';
   GOALS.forEach(g=>{
     out+='\n'+g.n+' '+g.t+'（'+g.s+'）\n';
-    FIELD_QUICK.filter(it=>it.goal===g.k).forEach((it,i)=>{
-      out+=(i+1)+'. '+it.q+'\n   为什么问：'+it.why+'（'+it.worth+'）\n   听：'+it.listen+'\n';
+    FIELD_QUICK.filter(it=>it.goal===g.k).forEach(it=>{
+      out+=(FIELD_QUICK.indexOf(it)+1)+'. '+it.q+'\n   为什么问：'+it.why+'（'+it.worth+'）\n   听：'+it.listen+'\n';
       const a=pick(it); if(a) out+='   【现场答案】'+a+'\n';
     });
   });
